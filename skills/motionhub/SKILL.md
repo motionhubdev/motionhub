@@ -5,7 +5,7 @@ description: Find a motion (a reusable look for narrated and explanatory video) 
 
 # Making a film in a motion
 
-A **motion** is a look for narrated and explanatory video, written down: how a film looks (ground, colour, type) and how it moves (how things arrive, change and leave). It holds no film: no story, script, scenes or timings. You bring the story; the motion decides how it looks and moves. The format is [SPEC.md](https://github.com/motionhubdev/motionhub/blob/main/SPEC.md) (`motion/0.7`). A motion is named by its id, its creator's handle on motionhub and its slug: `@iamsuosi/lab-notebook`. On motionhub every id has both.
+A **motion** is a look for narrated and explanatory video, written down: how a film looks (ground, colour, type) and how it moves (how things arrive, change and leave). It holds no film: no story, script, scenes or timings. You bring the story; the motion decides how it looks and moves. The format is [SPEC.md](https://github.com/motionhubdev/motionhub/blob/main/SPEC.md) (`motion/0.7`). A motion is named by its id, its creator's handle on motionhub and its slug: `@motionhub/lab-notebook`. On motionhub every id has both.
 
 A motion is a directory:
 
@@ -36,7 +36,7 @@ npx @motionhub/cli get <id>            # into ./motions/<id>/, checked against t
 npx @motionhub/cli get                 # every motion motions.lock.json records, when the project has one and they are missing
 ```
 
-A film may be made in several motions, one for each part or each kind of scene: get each, and they sit side by side in `./motions/`. Never change a copy in `./motions/@<scope>/`: to adapt one, copy it to `./motions/<name>/` and change that.
+A film may be made in several motions, one for each part or each kind of scene: get each, and they sit side by side in `./motions/`. Never change a copy in `./motions/@<scope>/`: to adapt one, copy it to `./motions/<name>/` and change that. If a retired id has an alias in the index, `get` follows it to the canonical id; an existing old lockfile still restores its recorded historical package.
 
 Without Node: download `https://motionhub.dev/m/<id>/<version>.tgz`, check it against the row's `package.sha256`, and unpack it. Without a shell, fetch `https://motionhub.dev/m/<id>/MOTION.md`, `tokens.json`, `motion.json` and `CREDITS.md` one by one.
 
@@ -85,7 +85,7 @@ If the motion also has a directory for your engine (`remotion/`), its pieces add
 
 - Install the faces `CREDITS.md` names, from their sources and under their licences. If one is unavailable, use the closest open face in the same role and tell the person which.
 - Assets named in `CREDITS.md` are used under their licences, with the credit they ask for.
-- `license.text` covers the motion's words, tokens and pictures; `CC-BY-4.0` and `CC-BY-SA-4.0` ask for credit. Put a line like this in the film's description or end credits: *Look: Ink Scroll by SuoSi, motionhub.dev/@iamsuosi/ink-scroll, CC BY 4.0.* `license.code` covers the code in tool directories.
+- `license.text` covers the motion's words, tokens and pictures; `CC-BY-4.0` and `CC-BY-SA-4.0` ask for credit. Put a line like this in the film's description or end credits: *Look: Ink Scroll by SuoSi, motionhub.dev/@motionhub/ink-scroll, CC BY 4.0.* `license.code` covers the code in tool directories.
 
 ## 7. Changing it, and turning a look of your own into a motion
 
@@ -111,7 +111,7 @@ To publish a new version of a motion the person published (only when they ask, a
 
 To follow a submission, `npx @motionhub/cli status --pr <n>` shows its required checks, reviewer workflow, review decision and concrete feedback (`status <id>` selects the motion instead, and `--json` is for tools). To change a motion after review notes, read that feedback, make the changes it asks for, and publish again the same way.
 
-To build on someone else's motion, publish yours under your own scope, name theirs in `motion.json`'s `basedOn` (`[{"id": "@iamsuosi/lab-notebook", "version": "1.0.2"}]`) and say in `CREDITS.md` what you took and changed; only its sole author changes the original.
+To build on someone else's motion, publish yours under your own scope, name theirs in `motion.json`'s `basedOn` (`[{"id": "@motionhub/lab-notebook", "version": "1.0.2"}]`) and say in `CREDITS.md` what you took and changed; only its sole author changes the original.
 
 ## 8. Check before you hand it over
 

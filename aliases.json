@@ -1,0 +1,25 @@
+{
+  "$comment": "Retired canonical motion ids and their current ids. Historical package URLs never change.",
+  "aliases": {
+    "@iamsuosi/clay-world": "@motionhub/clay-world",
+    "@iamsuosi/depth-stage": "@motionhub/depth-stage",
+    "@iamsuosi/drafting-table": "@motionhub/drafting-table",
+    "@iamsuosi/earth-block": "@motionhub/earth-block",
+    "@iamsuosi/evidence-board": "@motionhub/evidence-board",
+    "@iamsuosi/field-atlas": "@motionhub/field-atlas",
+    "@iamsuosi/ink-scroll": "@motionhub/ink-scroll",
+    "@iamsuosi/iso-works": "@motionhub/iso-works",
+    "@iamsuosi/lab-notebook": "@motionhub/lab-notebook",
+    "@iamsuosi/live-studio": "@motionhub/live-studio",
+    "@iamsuosi/marker-margin": "@motionhub/marker-margin",
+    "@iamsuosi/night-diagram": "@motionhub/night-diagram",
+    "@iamsuosi/on-air": "@motionhub/on-air",
+    "@iamsuosi/pixel-quest": "@motionhub/pixel-quest",
+    "@iamsuosi/plumb-line": "@motionhub/plumb-line",
+    "@iamsuosi/red-pencil": "@motionhub/red-pencil",
+    "@iamsuosi/riso-pop": "@motionhub/riso-pop",
+    "@iamsuosi/screen-desk": "@motionhub/screen-desk",
+    "@iamsuosi/stage-light": "@motionhub/stage-light",
+    "@iamsuosi/watercolor-tale": "@motionhub/watercolor-tale"
+  }
+}

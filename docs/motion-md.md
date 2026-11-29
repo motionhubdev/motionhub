@@ -104,7 +104,7 @@ It describes a look and never a particular film. It has no story, script, scenes
 
 ## An example
 
-From [Lab Notebook](https://motionhub.dev/@iamsuosi/lab-notebook/), a look on motionhub:
+From [Lab Notebook](https://motionhub.dev/@motionhub/lab-notebook/), a look on motionhub:
 
 ```md
 # Lab Notebook
@@ -119,7 +119,7 @@ From [Lab Notebook](https://motionhub.dev/@iamsuosi/lab-notebook/), a look on mo
 - `grad`: the red pen. The one result of a scene (a boxed value, an exclamation), never more than one red thing at a time.
 ```
 
-The [whole file](https://motionhub.dev/m/@iamsuosi/lab-notebook/MOTION.md) goes on to its type, its motion and what to avoid.
+The [whole file](https://motionhub.dev/m/@motionhub/lab-notebook/MOTION.md) goes on to its type, its motion and what to avoid.
 
 ## Use one, or write your own
 

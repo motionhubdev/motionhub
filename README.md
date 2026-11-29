@@ -21,16 +21,16 @@ An open format and a public catalogue: how a film looks and how it moves, writte
 
 <table>
 <tr>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/red-pencil/"><img src="motions/@iamsuosi/red-pencil/poster.jpg" alt="Red Pencil" width="100%"></a><br><sub>Red Pencil</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/clay-world/"><img src="motions/@iamsuosi/clay-world/poster.jpg" alt="Clay World" width="100%"></a><br><sub>Clay World</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/ink-scroll/"><img src="motions/@iamsuosi/ink-scroll/poster.jpg" alt="Ink Scroll" width="100%"></a><br><sub>Ink Scroll</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/pixel-quest/"><img src="motions/@iamsuosi/pixel-quest/poster.jpg" alt="Pixel Quest" width="100%"></a><br><sub>Pixel Quest</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/red-pencil/"><img src="motions/@motionhub/red-pencil/poster.jpg" alt="Red Pencil" width="100%"></a><br><sub>Red Pencil</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/clay-world/"><img src="motions/@motionhub/clay-world/poster.jpg" alt="Clay World" width="100%"></a><br><sub>Clay World</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/ink-scroll/"><img src="motions/@motionhub/ink-scroll/poster.jpg" alt="Ink Scroll" width="100%"></a><br><sub>Ink Scroll</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/pixel-quest/"><img src="motions/@motionhub/pixel-quest/poster.jpg" alt="Pixel Quest" width="100%"></a><br><sub>Pixel Quest</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/stage-light/"><img src="motions/@iamsuosi/stage-light/poster.jpg" alt="Stage Light" width="100%"></a><br><sub>Stage Light</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/field-atlas/"><img src="motions/@iamsuosi/field-atlas/poster.jpg" alt="Field Atlas" width="100%"></a><br><sub>Field Atlas</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/riso-pop/"><img src="motions/@iamsuosi/riso-pop/poster.jpg" alt="Riso Pop" width="100%"></a><br><sub>Riso Pop</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/on-air/"><img src="motions/@iamsuosi/on-air/poster.jpg" alt="On Air" width="100%"></a><br><sub>On Air</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/stage-light/"><img src="motions/@motionhub/stage-light/poster.jpg" alt="Stage Light" width="100%"></a><br><sub>Stage Light</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/field-atlas/"><img src="motions/@motionhub/field-atlas/poster.jpg" alt="Field Atlas" width="100%"></a><br><sub>Field Atlas</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/riso-pop/"><img src="motions/@motionhub/riso-pop/poster.jpg" alt="Riso Pop" width="100%"></a><br><sub>Riso Pop</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/on-air/"><img src="motions/@motionhub/on-air/poster.jpg" alt="On Air" width="100%"></a><br><sub>On Air</sub></td>
 </tr>
 </table>
 
@@ -49,7 +49,7 @@ A motion holds a look and no film: its ground, colour and type, and how things a
 Nothing to install. Pick a motion, then paste this into any agent that can open a URL:
 
 ```text
-Read https://motionhub.dev/llms.txt, then make a film about "<your topic>" in the motion @iamsuosi/lab-notebook
+Read https://motionhub.dev/llms.txt, then make a film about "<your topic>" in the motion @motionhub/lab-notebook
 ```
 
 To make it shorter, install the skill once, for every agent on your computer:
@@ -62,15 +62,15 @@ Then say what you want:
 
 | Say | What happens |
 |---|---|
-| `/motionhub make a film about <your topic> in @iamsuosi/lab-notebook` | The agent fetches the motion, checks it against its SHA-256, reads `MOTION.md` and `tokens.json` whole, and makes your film in its look with whatever engine it uses |
-| `/motionhub make a Remotion film about <your topic> in @iamsuosi/lab-notebook` | The same, in Remotion, built from the motion's components and tokens |
+| `/motionhub make a film about <your topic> in @motionhub/lab-notebook` | The agent fetches the motion, checks it against its SHA-256, reads `MOTION.md` and `tokens.json` whole, and makes your film in its look with whatever engine it uses |
+| `/motionhub make a Remotion film about <your topic> in @motionhub/lab-notebook` | The same, in Remotion, built from the motion's components and tokens |
 | `/motionhub turn this project's look into a motion` | The agent writes the motion from the project's look and never its story ([the guide it follows](docs/extract.md)), runs the checks, shows you the result, and uploads it for you or opens the pull request only when you say yes |
 
 Or from the command line, with Node.js 20 or later:
 
 ```sh
 npx @motionhub/cli search hand-drawn          # motions with every word
-npx @motionhub/cli get @iamsuosi/lab-notebook   # into ./motions/@iamsuosi/lab-notebook/, checked against its SHA-256
+npx @motionhub/cli get @motionhub/lab-notebook   # into ./motions/@motionhub/lab-notebook/, checked against its SHA-256
 ```
 
 [Use a motion](docs/use.md) has every way, and [Command line](docs/cli.md) every command.

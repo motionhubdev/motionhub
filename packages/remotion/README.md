@@ -3,7 +3,7 @@
 Use a motion from [motionhub.dev](https://motionhub.dev) in Remotion. Its React components (`react/parts/`) run as they are, drawn by Remotion's frame; its tokens become Remotion values for anything you draw yourself.
 
 ```sh
-npx @motionhub/cli get @iamsuosi/stage-light   # into ./motions/@iamsuosi/stage-light/
+npx @motionhub/cli get @motionhub/stage-light   # into ./motions/@motionhub/stage-light/
 npm i @motionhub/remotion @motionhub/runtime
 ```
 
@@ -13,9 +13,9 @@ Wrap the composition once, outside every `<Sequence>`, with the motion's tokens,
 import {Sequence, interpolate, useCurrentFrame} from 'remotion';
 import {Caption} from '@motionhub/runtime';
 import {MotionFonts, MotionProvider} from '@motionhub/remotion';
-import tokens from '../motions/@iamsuosi/stage-light/tokens.json';
-import {Plate} from '../motions/@iamsuosi/stage-light/react/parts/plate.tsx';
-import {Numeral} from '../motions/@iamsuosi/stage-light/react/parts/numeral.tsx';
+import tokens from '../motions/@motionhub/stage-light/tokens.json';
+import {Plate} from '../motions/@motionhub/stage-light/react/parts/plate.tsx';
+import {Numeral} from '../motions/@motionhub/stage-light/react/parts/numeral.tsx';
 
 export const Film = () => {
   const frame = useCurrentFrame();
@@ -107,8 +107,8 @@ them; `paramDefaults(meta)` gives its `defaultProps`. Pass your project's `zod` 
 import {z} from 'zod';
 import {Composition} from 'remotion';
 import {MotionProvider, paramDefaults, paramsSchema} from '@motionhub/remotion';
-import tokens from '../motions/@iamsuosi/lab-notebook/tokens.json';
-import {CurveArrow, meta} from '../motions/@iamsuosi/lab-notebook/react/parts/arrow.tsx';
+import tokens from '../motions/@motionhub/lab-notebook/tokens.json';
+import {CurveArrow, meta} from '../motions/@motionhub/lab-notebook/react/parts/arrow.tsx';
 
 const Arrow = (props) => <MotionProvider tokens={tokens}><CurveArrow {...props} /></MotionProvider>;
 
@@ -131,10 +131,10 @@ A film can change motion from scene to scene, or hold two in one frame ([a proje
 import {Sequence} from 'remotion';
 import {MotionScope} from '@motionhub/runtime';
 import {MotionFonts, MotionProvider} from '@motionhub/remotion';
-import notebook from '../motions/@iamsuosi/lab-notebook/tokens.json';
-import pencil from '../motions/@iamsuosi/red-pencil/tokens.json';
-import {Opening} from '../motions/@iamsuosi/lab-notebook/react/parts/opening.tsx';
-import {Headline} from '../motions/@iamsuosi/red-pencil/react/parts/headline.tsx';
+import notebook from '../motions/@motionhub/lab-notebook/tokens.json';
+import pencil from '../motions/@motionhub/red-pencil/tokens.json';
+import {Opening} from '../motions/@motionhub/lab-notebook/react/parts/opening.tsx';
+import {Headline} from '../motions/@motionhub/red-pencil/react/parts/headline.tsx';
 
 export const Film = () => (
   <MotionProvider tokens={notebook} root={false}>

@@ -28,7 +28,7 @@ import {createHash} from 'node:crypto';
 import {copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {checkCatalogs, checkMotion, listMotions, motionId, readAccounts} from './check.mjs';
+import {checkAliases, checkCatalogs, checkMotion, listMotions, motionId, readAccounts, readAliases} from './check.mjs';
 import {files, tgz} from './pack.mjs';
 import {handleOf} from './security/ownership.mjs';
 
@@ -64,9 +64,12 @@ export function build(out, root = ROOT) {
   const motions = join(root, 'motions');
   const dirs = listMotions(motions);
   const catalogsFile = join(root, 'catalogs.json');
+  const aliasesFile = join(root, 'aliases.json');
+  const ids = new Set(dirs);
   const issues = [
     ...dirs.flatMap((d) => checkMotion(join(motions, d)).map((i) => `motions/${d}/${i.at}  ${i.code}  ${i.message}`)),
-    ...checkCatalogs(catalogsFile, new Set(dirs)).map((i) => `${i.at}  ${i.code}  ${i.message}`),
+    ...checkCatalogs(catalogsFile, ids).map((i) => `${i.at}  ${i.code}  ${i.message}`),
+    ...checkAliases(aliasesFile, ids).map((i) => `${i.at}  ${i.code}  ${i.message}`),
   ];
   if (issues.length) throw new Error(`not built, the motions have issues:\n${issues.join('\n')}`);
 
@@ -83,15 +86,17 @@ export function build(out, root = ROOT) {
   }
   const catalogs = existsSync(catalogsFile) ? JSON.parse(readFileSync(catalogsFile, 'utf8')).catalogs : [];
   for (const row of rows) row.catalogs = catalogs.filter((c) => c.motions.includes(row.slug)).map((c) => c.id);
+  const aliases = readAliases(aliasesFile);
   mkdirSync(join(out, 'api'), {recursive: true});
-  writeFileSync(join(out, 'api/motions.json'), JSON.stringify({spec: INDEX_SPEC, motions: rows}, null, 2) + '\n');
+  writeFileSync(join(out, 'api/motions.json'), JSON.stringify({spec: INDEX_SPEC, motions: rows, aliases}, null, 2) + '\n');
   writeFileSync(join(out, 'api/catalogs.json'), JSON.stringify({catalogs}, null, 2) + '\n');
+  writeFileSync(join(out, 'api/aliases.json'), JSON.stringify({aliases}, null, 2) + '\n');
   // the recorded accounts, login → GitHub id: whose avatars the site serves (site/avatars.mjs)
   writeFileSync(join(out, 'api/accounts.json'), JSON.stringify(Object.fromEntries([...readAccounts(join(ROOT, 'accounts'))].sort()), null, 2) + '\n');
   const skill = readFileSync(join(root, 'skills/motionhub/SKILL.md'), 'utf8');
   writeFileSync(join(out, 'llms.txt'), skill.replace(/^---\n[\s\S]*?\n---\n+/, '').trimEnd() + '\n' + llmsIndex(ROOT));
   const docs = writeDocs(ROOT, out);
-  writeSiteFiles(out, rows, docs, readAccounts(join(ROOT, 'accounts')));
+  writeSiteFiles(out, rows, docs, readAccounts(join(ROOT, 'accounts')), aliases);
   // the brand's favicons, web manifest and default share card, from brand/ (BRAND.md)
   for (const [dir, names] of [['favicon', ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest']], ['social', ['og-default.png']]]) {
     for (const name of names) copyFileSync(join(ROOT, 'brand', dir, name), join(out, name));

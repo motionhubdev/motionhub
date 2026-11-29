@@ -89,7 +89,7 @@ test('HyperFrames reads the blocks of Google\'s and a package\'s stylesheets, ea
 });
 
 test('lab-notebook\'s hand label draws its underline by a clip, not a dash, on a non-scaling stroke', () => {
-  const source = readFileSync(new URL('../motions/@iamsuosi/lab-notebook/react/parts/label.tsx', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../motions/@motionhub/lab-notebook/react/parts/label.tsx', import.meta.url), 'utf8');
   assert.ok(!/\.\.\.drawn\(/.test(source));
 });
 

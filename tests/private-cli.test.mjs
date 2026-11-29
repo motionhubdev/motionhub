@@ -13,7 +13,7 @@ import {promisify} from 'node:util';
 import {packPrivate} from '../tools/private-cli.mjs';
 
 const BIN = fileURLToPath(new URL('../bin/motionhub.mjs', import.meta.url));
-const RED = fileURLToPath(new URL('../motions/@iamsuosi/red-pencil', import.meta.url));
+const RED = fileURLToPath(new URL('../motions/@motionhub/red-pencil', import.meta.url));
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
 // the stand-in: it logs each request (method, path, authorization, body's SHA-256) and answers from TEST_STATE
