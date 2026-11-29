@@ -46,7 +46,7 @@ Create a dedicated GitHub App, for example `motionhub-motion-merge`, and install
 - **Checks: Read** — required to re-read `check` and `ownership`.
 - **Metadata: Read** — attached by GitHub.
 
-Set `MOTION_MERGE_APP_ID` and `MOTION_MERGE_APP_PRIVATE_KEY` (the complete PEM) as Actions secrets. The token is minted only after a clean result and is checked to cover this repository alone, with no extra permissions.
+Set `MOTION_MERGE_APP_ID` and `MOTION_MERGE_APP_PRIVATE_KEY` (the complete PEM) as Actions secrets. The merge-job token is checked to cover this repository alone, with no extra permissions.
 
 The main ruleset must exempt **only this App's Integration actor**, so the merge does not bypass code-owner review for people or other workflows. Get the numeric App ID with `gh api apps/<app-slug> --jq .id`, then add this to `bypass_actors` in the live main ruleset and in `.github/rulesets/main.json`:
 
@@ -56,7 +56,7 @@ The main ruleset must exempt **only this App's Integration actor**, so the merge
 
 Only after that App and ruleset entry exist, set `OPENCODE_AUTO_MERGE=true`. If either is missing or wrong, merging fails closed; it never falls back to a maintainer token or to disabling code-owner review globally. A first submission still waits for a person. Merging triggers the existing site verification, pin and deploy path; no production credential is given to the merge job.
 
-To recover an already reviewed PR after fixing merge configuration, run **motion-review** manually with its PR number and `retry=true`. This allows the run to reach the merge job, while `publish` still deduplicates the existing review; every live gate and the exact head are checked again.
+To recover an already reviewed PR after fixing merge configuration, run **motion-review** manually with its PR number and `retry=true`. This allows the run to reach the merge job, while `publish` still deduplicates the existing review; every live gate and the exact head are checked again. The live `APPROVED` review is authoritative on retry: a fresh model sample cannot silently reverse it, but dismissing the approval or requesting changes prevents merging.
 
 ## Credential and prompt-injection boundaries
 

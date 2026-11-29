@@ -1,5 +1,5 @@
 // The only automatic merge path. It runs after motion-review.mjs publishes an approval, with a separate GitHub App
-// credential and OPENCODE_AUTO_MERGE. The model cannot call this directly: its clean result, the live approval, exact
+// credential and OPENCODE_AUTO_MERGE. The model cannot call this directly: the live approval it could publish, exact
 // head, required checks, eligible share branch and established account are all checked again before PUT .../merge.
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -66,14 +66,15 @@ async function pullFiles(repo, number, token) {
 const approved = (reviews, head) => reviews.some((review) => review.user?.login === 'github-actions[bot]'
   && review.state === 'APPROVED' && String(review.body ?? '').includes(`${MARKER}${head} -->`));
 
-/** Merge a validated context and result with a one-repository installation token. */
-export async function mergeSubmission(context, result, token) {
+/** Merge a validated context with a live approval and a one-repository installation token. */
+export async function mergeSubmission(context, _result, token) {
   if (process.env.OPENCODE_AUTO_MERGE !== 'true') return {merged: false, reason: 'disabled'};
   if (process.env.OPENCODE_AUTO_APPROVE !== 'true') return {merged: false, reason: 'approval disabled'};
   const repo = process.env.GITHUB_REPOSITORY;
   if (context.schema !== 1 || context.repo !== repo || !Number.isSafeInteger(context.number)) fail('Invalid merge context.');
-  if (context.firstTime || result.verdict !== 'approve' || !result.imagesInspected || result.humanReview
-    || result.findings.some((finding) => finding.severity === 'blocking')) return {merged: false, reason: 'approval gates'};
+  // motion-review.mjs creates an approval only from a clean result. On retry that live approval is authoritative:
+  // a fresh model sample cannot reverse it, while dismissing the approval or requesting changes still blocks.
+  if (context.firstTime) return {merged: false, reason: 'first submission'};
   const pr = await github(`/repos/${repo}/pulls/${context.number}`, token);
   if (pr.head?.sha !== context.head || pr.state !== 'open' || pr.draft) return {merged: false, reason: 'stale or closed'};
   const [files, runBody, reviews] = await Promise.all([
