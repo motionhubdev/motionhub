@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {PURPOSES, SPEC, listMotions, checkMotion, checkAccounts, checkCatalogs, expandTokens, parseFrontMatter, readAccounts, compareVersions, spdx, jpegSize} from '../tools/check.mjs';
+import {PURPOSES, SPEC, listMotions, checkMotion, checkAccounts, checkAliases, checkCatalogs, expandTokens, parseFrontMatter, readAccounts, compareVersions, spdx, jpegSize} from '../tools/check.mjs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
@@ -201,6 +201,21 @@ test('catalogs.json names only motions in the catalogue, each once in a catalog'
   assert.equal(issues({catalogs: [{...good, name: ''}]}).length, 1);
   assert.equal(issues({catalogs: [{...good, extra: 1}]}).length, 1);
   assert.deepEqual(checkCatalogs(join(dir, 'none.json'), ids), [], 'no file, nothing to check');
+});
+
+test('aliases point retired scoped ids to current canonical motions without chains', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aliases-')), file = join(dir, 'aliases.json');
+  const ids = new Set(['@new/one', '@new/two']);
+  const issues = (aliases) => { writeFileSync(file, JSON.stringify({aliases})); return checkAliases(file, ids); };
+  assert.deepEqual(issues({'@old/one': '@new/one', '@older/two': '@new/two'}), []);
+  assert.equal(issues({'@old/one': '@old/one'}).length, 1);
+  assert.equal(issues({'@new/one': '@new/two'}).length, 1, 'a current motion cannot also be retired');
+  assert.equal(issues({'@old/one': '@gone/one'}).length, 1);
+  assert.equal(issues({'@old/one': '@new/one', '@new/one': '@new/two'}).length >= 1, true, 'no current alias or chains');
+  assert.equal(issues({'old/one': '@new/one'}).length, 1);
+  writeFileSync(file, '{');
+  assert.equal(checkAliases(file, ids).length, 1);
+  assert.deepEqual(checkAliases(join(dir, 'none.json'), ids), []);
 });
 
 test('a component\'s meta names its purpose in the hub\'s words', () => {
@@ -470,7 +485,7 @@ test('the guide\'s one-file example is a valid motion', () => {
 const PART = (extra = '', meta = "export const meta = {name: 'Title', purpose: 'title', line: 'A title.', fits: 'A title.', params: {}, preview: 'title.jpg'};") => `import React from 'react';\nimport {useTime} from '@motionhub/runtime';\nimport * as THREE from 'three';\nimport {helper} from './helper';\n${extra}\n${meta}\nexport default function Title() { return null; }\n`;
 function raised(extra, part = PART(), doc) {
   const dir = mkdtempSync(join(tmpdir(), 'motion-05-'));
-  cpSync(fileURLToPath(new URL('../motions/@iamsuosi/lab-notebook', import.meta.url)), dir, {recursive: true});
+  cpSync(fileURLToPath(new URL('../motions/@motionhub/lab-notebook', import.meta.url)), dir, {recursive: true});
   const manifest = JSON.parse(readFileSync(join(dir, 'motion.json'), 'utf8'));
   writeFileSync(join(dir, 'motion.json'), JSON.stringify({...manifest, spec: 'motion/0.5', ...extra}));
   rmSync(join(dir, 'react/parts'), {recursive: true});

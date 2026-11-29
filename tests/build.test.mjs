@@ -25,6 +25,8 @@ test('the index lists every motion, ordered by slug, with its package', () => {
   assert.equal(index.spec, 'motion/0.1');
   assert.deepEqual(index.motions.map((m) => m.slug), SLUGS);
   assert.deepEqual(index.motions, rows);
+  assert.deepEqual(index.aliases, existsSync(join(ROOT, 'aliases.json')) ? JSON.parse(readFileSync(join(ROOT, 'aliases.json'), 'utf8')).aliases : {});
+  assert.deepEqual(JSON.parse(readFileSync(join(out, 'api/aliases.json'), 'utf8')).aliases, index.aliases);
   for (const m of index.motions) {
     const archive = readFileSync(join(out, m.package.url));
     assert.equal(createHash('sha256').update(archive).digest('hex'), m.package.sha256, m.slug);
@@ -93,6 +95,16 @@ test('nothing is built while a motion has an issue', () => {
   writeFileSync(join(root, 'motions/@ana/broken-motion/motion.json'), '{}');
   assert.throws(() => build(join(root, 'dist'), root), /not built/);
   assert.ok(!existsSync(join(root, 'dist')));
+});
+
+test('motion aliases redirect pages, documents and reels but never immutable packages or videos', async () => {
+  const {motionRedirects} = await import('../tools/site.mjs');
+  const rules = motionRedirects({'@old/one': '@new/one'});
+  assert.ok(rules.includes('/@old/one/ /@new/one/ 301'));
+  assert.ok(rules.includes('/%40old/one/ /@new/one/ 301'));
+  assert.ok(rules.includes('/m/@old/one/MOTION.md /m/@new/one/MOTION.md 301'));
+  assert.ok(rules.includes('/play/@old/one/ /play/@new/one/ 301'));
+  assert.ok(rules.every((rule) => !rule.includes('.tgz') && !rule.includes('.mp4') && !rule.includes('*')));
 });
 
 test('a creator has one page, at a key every build agrees on; their other logins are sent there, and the sitemap lists only keys', async () => {

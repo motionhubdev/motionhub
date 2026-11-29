@@ -84,11 +84,11 @@ function hubPkg(id, version = '1.0.0', doc = '# A\n') {
 }
 
 /** A hub serving `packages` (each {row, gz}), every version at its URL and the newest of each id in the index; and its base URL. */
-async function hub(packages) {
+async function hub(packages, aliases = {}) {
   const newest = new Map(packages.map((p) => [p.row.slug, p.row]));
   const server = createServer((req, res) => {
     const p = packages.find((x) => x.row.package.url === req.url);
-    if (req.url === '/api/motions.json') res.end(JSON.stringify({spec: 'motion/0.1', motions: [...newest.values()]}));
+    if (req.url === '/api/motions.json') res.end(JSON.stringify({spec: 'motion/0.1', motions: [...newest.values()], aliases}));
     else if (p) res.end(p.gz);
     else { res.statusCode = 404; res.end(); }
   });
@@ -127,6 +127,20 @@ test('a project holds several motions, each at motions/<id>/, and records what i
     assert.equal((await inDir(project, 'get', ['@ana/plain-paper', '--out', 'elsewhere'], base)).status, 0);
     assert.ok(existsSync(join(project, 'elsewhere/MOTION.md')));
     assert.deepEqual(Object.keys(readLock(project).motions), ['@ana/plain-paper', '@bo/chalk-hall']);
+  } finally { server.close(); }
+});
+
+test('get follows a retired id to its canonical motion and records the new id', async () => {
+  const moved = hubPkg('@motionhub/plain-paper', '1.0.1');
+  const {server, base} = await hub([moved], {'@iamsuosi/plain-paper': '@motionhub/plain-paper'});
+  const project = mkdtempSync(join(tmpdir(), 'project-alias-'));
+  try {
+    const r = await inDir(project, 'get', ['@iamsuosi/plain-paper'], base);
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /@iamsuosi\/plain-paper has moved to @motionhub\/plain-paper/);
+    assert.equal(readFileSync(join(project, 'motions/@motionhub/plain-paper/MOTION.md'), 'utf8'), '# A\n');
+    assert.ok(!existsSync(join(project, 'motions/@iamsuosi')));
+    assert.deepEqual(readLock(project).motions, {'@motionhub/plain-paper': {version: '1.0.1', sha256: moved.row.package.sha256}});
   } finally { server.close(); }
 });
 

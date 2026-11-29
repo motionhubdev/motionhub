@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+
+- The motion index can carry `aliases` from a retired canonical id to its current id. `get <old-id>` follows the alias, reports the move and records the canonical id and package. Restoring an existing old lockfile still uses its recorded old URL, version and SHA-256.
+
 ## 0.12.0
 
 - `status` shows your shares waiting to be submitted, submission history, open pull requests, both required checks, the reviewer workflow, the latest review decision and concrete reviewer feedback. `status <id>` selects one motion, `status --pr <number>` reads a pull request after it closes too, and `--json` returns the records for tools. It uses the same motionhub.dev login as `publish`, with no GitHub token.

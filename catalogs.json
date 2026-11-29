@@ -6,15 +6,15 @@
       "name": "Explainers",
       "line": "How something works and why, drawn as it is explained.",
       "motions": [
-        "@iamsuosi/lab-notebook",
-        "@iamsuosi/riso-pop",
+        "@motionhub/lab-notebook",
+        "@motionhub/riso-pop",
         "@camilaon/idea-map",
-        "@iamsuosi/iso-works",
-        "@iamsuosi/clay-world",
-        "@iamsuosi/night-diagram",
-        "@iamsuosi/earth-block",
-        "@iamsuosi/plumb-line",
-        "@iamsuosi/drafting-table"
+        "@motionhub/iso-works",
+        "@motionhub/clay-world",
+        "@motionhub/night-diagram",
+        "@motionhub/earth-block",
+        "@motionhub/plumb-line",
+        "@motionhub/drafting-table"
       ]
     },
     {
@@ -22,10 +22,10 @@
       "name": "Data stories",
       "line": "Numbers, comparisons and places, told so they land.",
       "motions": [
-        "@iamsuosi/stage-light",
-        "@iamsuosi/field-atlas",
-        "@iamsuosi/lab-notebook",
-        "@iamsuosi/red-pencil"
+        "@motionhub/stage-light",
+        "@motionhub/field-atlas",
+        "@motionhub/lab-notebook",
+        "@motionhub/red-pencil"
       ]
     },
     {
@@ -33,10 +33,10 @@
       "name": "Stories",
       "line": "A narrative told through people, places and time.",
       "motions": [
-        "@iamsuosi/watercolor-tale",
-        "@iamsuosi/ink-scroll",
-        "@iamsuosi/depth-stage",
-        "@iamsuosi/field-atlas"
+        "@motionhub/watercolor-tale",
+        "@motionhub/ink-scroll",
+        "@motionhub/depth-stage",
+        "@motionhub/field-atlas"
       ]
     },
     {
@@ -44,8 +44,8 @@
       "name": "Tutorials",
       "line": "Step by step: how to make, set up or learn something.",
       "motions": [
-        "@iamsuosi/screen-desk",
-        "@iamsuosi/pixel-quest",
+        "@motionhub/screen-desk",
+        "@motionhub/pixel-quest",
         "@camilaon/origami"
       ]
     },
@@ -54,8 +54,8 @@
       "name": "Breakdowns",
       "line": "A claim, a document or an event taken apart and checked.",
       "motions": [
-        "@iamsuosi/red-pencil",
-        "@iamsuosi/evidence-board",
+        "@motionhub/red-pencil",
+        "@motionhub/evidence-board",
         "@camilaon/idea-map"
       ]
     },
@@ -64,9 +64,9 @@
       "name": "Over your footage",
       "line": "Drawn over a video you bring: a person speaking, a screen recording.",
       "motions": [
-        "@iamsuosi/on-air",
-        "@iamsuosi/marker-margin",
-        "@iamsuosi/live-studio"
+        "@motionhub/on-air",
+        "@motionhub/marker-margin",
+        "@motionhub/live-studio"
       ]
     }
   ]

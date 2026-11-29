@@ -4,7 +4,7 @@
 // (SPEC.md §13) and records what it took from the hub in ./motions.lock.json (docs/cli.md).
 //
 //   motionhub search [words ...]                one line per motion that has every word in its id, names, line, fit or tags
-//   motionhub get <id> [--out <dir>]            the newest version of `@iamsuosi/lab-notebook` into ./motions/<id>/,
+//   motionhub get <id> [--out <dir>]            the newest version of `@motionhub/lab-notebook` into ./motions/<id>/,
 //                                               recorded in ./motions.lock.json; with --out, into <dir> (which must not
 //                                               exist yet) and not recorded
 //   motionhub get                               every motion ./motions.lock.json records, at its version: one missing is
@@ -92,8 +92,13 @@ async function get(url) {
 export async function index(base = HUB) {
   const body = await (await get(`${base}/api/motions.json`)).json();
   if (body.spec !== 'motion/0.1' || !Array.isArray(body.motions)) throw new Error(`the index is in a format this version does not know (${body.spec}): update with npx @motionhub/cli@latest`);
-  return body.motions;
+  const rows = body.motions;
+  Object.defineProperty(rows, 'aliases', {value: body.aliases ?? {}, enumerable: false});
+  return rows;
 }
+
+/** A retired id's current canonical id, or the id unchanged. Lockfile restore deliberately does not call this. */
+export const canonicalId = (rows, id) => rows.aliases?.[id] ?? id;
 
 /** The rows that contain every word. */
 export function search(rows, words) {
@@ -144,7 +149,8 @@ async function take(row, out, base) {
 
 /** Write the newest version of the motion `id` (`<slug>` or `@<scope>/<slug>`) into `out`, which must not exist yet. Returns its index row. */
 export async function getMotion(id, out, base = HUB, rows) {
-  const row = (rows ?? await index(base)).find((m) => m.slug === id);
+  const catalogue = rows ?? await index(base);
+  const row = catalogue.find((m) => m.slug === canonicalId(catalogue, id));
   if (!row) throw new Error(`no motion "${id}" on ${base}${id.startsWith('@') ? '' : ` (a community motion's id starts with its creator: @<login>/${id})`}: motionhub search <words>`);
   await take(row, out, base);
   return row;
@@ -229,18 +235,20 @@ export async function main(command, args, base = HUB) {
     return changed ? 1 : 0;
   }
   const custom = value('--out'), own = args.includes('--private');
-  const out = resolve(custom ?? motionPath(slug)), at = relative(process.cwd(), out);
   // --private: one of your own motions, kept on motionhub.dev for you alone (tools/private-cli.mjs), signed in
   const rows = own ? await privateIndex() : await index(base);
+  const requested = slug, id = own ? slug : canonicalId(rows, slug);
+  const out = resolve(custom ?? motionPath(id)), at = relative(process.cwd(), out);
   if (own && !rows.some((m) => m.slug === slug)) throw new Error(`you have no ${slug} uploaded: motionhub list`);
   const lock = readLock();
   // a copy already in the project stays: it is the version the film was made in
   if (!custom && existsSync(out)) {
-    const held = lock.motions[slug], newest = rows.find((m) => m.slug === slug);
-    if (held && newest && held.version === newest.version) { console.log(`${slug} ${held.version} is in ${at}, the newest version`); return 0; }
+    const held = lock.motions[id], newest = rows.find((m) => m.slug === id);
+    if (held && newest && held.version === newest.version) { console.log(`${id} ${held.version} is in ${at}, the newest version`); return 0; }
     throw new Error(`${at} already exists${held ? ` at ${held.version}` : ''}${newest ? `; the newest is ${newest.version}: remove ${at} and get it again to take that one` : ''}`);
   }
-  const row = await getMotion(slug, out, base, rows);
+  const row = await getMotion(id, out, base, rows);
+  if (id !== requested) console.log(`${requested} has moved to ${id}; using the new canonical id.`);
   if (!custom) { lock.motions[row.slug] = {version: row.version, sha256: row.package.sha256, ...(own ? {private: true} : {})}; writeLock(lock); }
   if (own) { console.log(`${row.slug} ${row.version}, your private motion, in ${at}${custom ? '' : `, recorded in ${LOCK} as private: motionhub get takes it back when you are signed in`}`); return 0; }
   console.log(`${row.slug} ${row.version} in ${at}${custom ? '' : `, recorded in ${LOCK}`}: read its MOTION.md and tokens.json before drawing. Credit: ${row.name.en} by ${row.authors.map((a) => a.name).join(', ')}, ${base}/${row.slug}/, ${row.license.text}`);

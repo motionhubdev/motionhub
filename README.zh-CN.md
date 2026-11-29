@@ -21,16 +21,16 @@
 
 <table>
 <tr>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/red-pencil/"><img src="motions/@iamsuosi/red-pencil/poster.jpg" alt="红笔批注" width="100%"></a><br><sub>红笔批注</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/clay-world/"><img src="motions/@iamsuosi/clay-world/poster.jpg" alt="黏土小世界" width="100%"></a><br><sub>黏土小世界</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/ink-scroll/"><img src="motions/@iamsuosi/ink-scroll/poster.jpg" alt="墨卷" width="100%"></a><br><sub>墨卷</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/pixel-quest/"><img src="motions/@iamsuosi/pixel-quest/poster.jpg" alt="像素关卡" width="100%"></a><br><sub>像素关卡</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/red-pencil/"><img src="motions/@motionhub/red-pencil/poster.jpg" alt="红笔批注" width="100%"></a><br><sub>红笔批注</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/clay-world/"><img src="motions/@motionhub/clay-world/poster.jpg" alt="黏土小世界" width="100%"></a><br><sub>黏土小世界</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/ink-scroll/"><img src="motions/@motionhub/ink-scroll/poster.jpg" alt="墨卷" width="100%"></a><br><sub>墨卷</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/pixel-quest/"><img src="motions/@motionhub/pixel-quest/poster.jpg" alt="像素关卡" width="100%"></a><br><sub>像素关卡</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/stage-light/"><img src="motions/@iamsuosi/stage-light/poster.jpg" alt="聚光台" width="100%"></a><br><sub>聚光台</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/field-atlas/"><img src="motions/@iamsuosi/field-atlas/poster.jpg" alt="地图志" width="100%"></a><br><sub>地图志</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/riso-pop/"><img src="motions/@iamsuosi/riso-pop/poster.jpg" alt="孔版双色" width="100%"></a><br><sub>孔版双色</sub></td>
-<td width="25%" align="center"><a href="https://motionhub.dev/@iamsuosi/on-air/"><img src="motions/@iamsuosi/on-air/poster.jpg" alt="口播字条" width="100%"></a><br><sub>口播字条</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/stage-light/"><img src="motions/@motionhub/stage-light/poster.jpg" alt="聚光台" width="100%"></a><br><sub>聚光台</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/field-atlas/"><img src="motions/@motionhub/field-atlas/poster.jpg" alt="地图志" width="100%"></a><br><sub>地图志</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/riso-pop/"><img src="motions/@motionhub/riso-pop/poster.jpg" alt="孔版双色" width="100%"></a><br><sub>孔版双色</sub></td>
+<td width="25%" align="center"><a href="https://motionhub.dev/@motionhub/on-air/"><img src="motions/@motionhub/on-air/poster.jpg" alt="口播字条" width="100%"></a><br><sub>口播字条</sub></td>
 </tr>
 </table>
 
@@ -51,7 +51,7 @@ Motion（风格）只管外观，不含片子：底色、配色、字体，以�
 不用安装任何东西。挑一个 motion，把下面这段话粘贴给任何能打开网址的 agent：
 
 ```text
-Read https://motionhub.dev/llms.txt, then make a film about "<你的主题>" in the motion @iamsuosi/lab-notebook
+Read https://motionhub.dev/llms.txt, then make a film about "<你的主题>" in the motion @motionhub/lab-notebook
 ```
 
 想再省事一点，可以安装一次 skill，电脑上所有 agent 都能用：
@@ -64,15 +64,15 @@ npx skills add motionhubdev/motionhub -g
 
 | 这样说 | 会发生什么 |
 |---|---|
-| `/motionhub make a film about <你的主题> in @iamsuosi/lab-notebook` | agent 取回这个 motion，核对 SHA-256，完整读完 `MOTION.md` 和 `tokens.json`，再用它手头的引擎照着这个外观做片 |
-| `/motionhub make a Remotion film about <你的主题> in @iamsuosi/lab-notebook` | 同上，但用 Remotion，并用这个 motion 的组件和 token 来搭建 |
+| `/motionhub make a film about <你的主题> in @motionhub/lab-notebook` | agent 取回这个 motion，核对 SHA-256，完整读完 `MOTION.md` 和 `tokens.json`，再用它手头的引擎照着这个外观做片 |
+| `/motionhub make a Remotion film about <你的主题> in @motionhub/lab-notebook` | 同上，但用 Remotion，并用这个 motion 的组件和 token 来搭建 |
 | `/motionhub turn this project's look into a motion` | agent 按[提炼指南](docs/extract.md)从项目里提取外观写成 motion（不带片子的故事），跑完检查后给你看结果，你同意后才上传给自己用，或开 pull request 公开发布 |
 
 也可以用命令行，需要 Node.js 20 或更高版本：
 
 ```sh
 npx @motionhub/cli search hand-drawn          # 搜索含有所有关键词的 motion
-npx @motionhub/cli get @iamsuosi/lab-notebook   # 下载到 ./motions/@iamsuosi/lab-notebook/，并核对 SHA-256
+npx @motionhub/cli get @motionhub/lab-notebook   # 下载到 ./motions/@motionhub/lab-notebook/，并核对 SHA-256
 ```
 
 所有用法见 [Use a motion](docs/use.md)，所有命令见 [Command line](docs/cli.md)。

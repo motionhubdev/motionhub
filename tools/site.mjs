@@ -146,8 +146,20 @@ export function creatorKeys(rows, accounts = new Map(), pages = PAGES) {
   return keys;
 }
 
+/** Old canonical motion addresses move, but immutable package and video URLs are deliberately not redirected. */
+export function motionRedirects(aliases = {}) {
+  const spellings = (id) => id.startsWith('@') ? [`%40${id.slice(1)}`, id] : [id];
+  return Object.entries(aliases).sort().flatMap(([before, after]) => spellings(before).flatMap((old) => [
+    `/${old}/ /${after}/ 301`, `/${old} /${after}/ 301`,
+    `/m/${old}/ /${after}/ 301`, `/m/${old} /${after}/ 301`,
+    ...['motion.json', 'MOTION.md', 'tokens.json', 'CREDITS.md', 'poster.jpg', 'poster-480.webp', 'poster-960.webp']
+      .map((file) => `/m/${old}/${file} /m/${after}/${file} 301`),
+    `/play/${old}/ /play/${after}/ 301`, `/play/${old} /play/${after}/ 301`,
+  ]));
+}
+
 /** The files beside the pages: the headers file, robots.txt and the sitemap of the home page, the gallery and every motion's page. */
-export function writeSiteFiles(out, rows, docs = [], accounts = new Map()) {
+export function writeSiteFiles(out, rows, docs = [], accounts = new Map(), aliases = {}) {
   writeFileSync(join(out, '_headers'), HEADERS);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   // one address per creator, /@<key>/; every other login a creator published under is sent there for good, and so is
@@ -159,7 +171,7 @@ export function writeSiteFiles(out, rows, docs = [], accounts = new Map()) {
     `/creators/${login}/ /@${key}/ 301`, `/creators/${login} /@${key}/ 301`,
     ...(login === key ? [] : ['%40', '@'].flatMap((at) => [`/${at}${login}/ /@${key}/ 301`, `/${at}${login} /@${key}/ 301`])),
   ]);
-  writeFileSync(join(out, '_redirects'), lines.map((l) => `${l}\n`).join(''));
+  writeFileSync(join(out, '_redirects'), [...lines, ...motionRedirects(aliases)].map((l) => `${l}\n`).join(''));
   const urls = ['/', '/motions/', ...docs, '/creators/', ...creators.map((c) => `/@${c}/`), ...rows.map((r) => `/${r.slug}/`)];
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 }

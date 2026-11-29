@@ -16,7 +16,7 @@ test('documents, records and the command line skip every slow step', () => {
 });
 
 test('a motion, the player, the hub\'s build or its policy plays every reel', () => {
-  for (const f of ['motions/@iamsuosi/red-pencil/react/reel.tsx', 'motions/@iamsuosi/red-pencil/MOTION.md', 'player/build.mjs', 'player/package-lock.json', 'tools/build.mjs', 'tools/site.mjs', 'tools/check.mjs', 'tools/security/package.mjs', 'packages/runtime/index.js'])
+  for (const f of ['motions/@motionhub/red-pencil/react/reel.tsx', 'motions/@motionhub/red-pencil/MOTION.md', 'player/build.mjs', 'player/package-lock.json', 'tools/build.mjs', 'tools/site.mjs', 'tools/check.mjs', 'tools/security/package.mjs', 'packages/runtime/index.js'])
     assert.equal(plan(['docs/cli.md', f]).players, true, f);
 });
 

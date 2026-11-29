@@ -199,7 +199,7 @@ function checkManifest(m, add) {
       m.basedOn.forEach((b, i) => {
         if (!b || typeof b !== 'object' || Array.isArray(b)) return add('manifest.basedOn', at, `basedOn[${i}] is {id, version}`);
         for (const key of Object.keys(b)) if (key !== 'id' && key !== 'version') add('manifest.basedOn', at, `basedOn[${i}] has only "id" and "version", not "${key}"`);
-        if (typeof b.id !== 'string' || !ID.test(b.id)) add('manifest.basedOn', at, `basedOn[${i}].id is a motion's id, such as "@iamsuosi/red-pencil"`);
+        if (typeof b.id !== 'string' || !ID.test(b.id)) add('manifest.basedOn', at, `basedOn[${i}].id is a motion's id, such as "@motionhub/red-pencil"`);
         else if (seen.has(b.id)) add('manifest.basedOn', at, `basedOn names ${b.id} twice`);
         else if (typeof m.slug === 'string' && b.id === motionId(m)) add('manifest.basedOn', at, 'a motion is not based on itself');
         seen.add(b.id);
@@ -870,6 +870,33 @@ export function checkCatalogs(file, ids) {
   return issues;
 }
 
+/** The retired-id aliases maintained by a deliberate scope migration. */
+export function readAliases(file) {
+  if (!existsSync(file)) return {};
+  return JSON.parse(readFileSync(file, 'utf8')).aliases ?? {};
+}
+
+/** Aliases point only from an id no longer in the catalogue to a current canonical id, with no chains. */
+export function checkAliases(file, ids) {
+  const issues = [];
+  const add = (message) => issues.push({code: 'hub.aliases', at: 'aliases.json', message});
+  if (!existsSync(file)) return issues;
+  let body;
+  try { body = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { add(`not valid JSON: ${e.message}`); return issues; }
+  if (!body || typeof body !== 'object' || Array.isArray(body) || !body.aliases || typeof body.aliases !== 'object' || Array.isArray(body.aliases)) {
+    add('aliases.json is {"aliases": {"@old/id": "@new/id"}}'); return issues;
+  }
+  for (const key of Object.keys(body)) if (key !== 'aliases' && key !== '$comment') add(`it has only "aliases", not "${key}"`);
+  for (const [before, after] of Object.entries(body.aliases)) {
+    if (!ID.test(before) || !before.startsWith('@') || !ID.test(after) || !after.startsWith('@')) add(`${before}: an alias names two scoped motion ids`);
+    else if (before === after) add(`${before}: an alias cannot name itself`);
+    else if (ids.has(before)) add(`${before}: a current motion cannot also be an alias`);
+    else if (!ids.has(after)) add(`${before}: ${after} is not in the catalogue`);
+    else if (body.aliases[after] !== undefined) add(`${before}: alias chains are not allowed`);
+  }
+  return issues;
+}
+
 /** The accounts recorded in a directory, as a Map of login in lowercase to numeric id; files that are not records are left out (checkAccounts reports them). */
 export function readAccounts(dir) {
   const accounts = new Map();
@@ -1006,9 +1033,11 @@ export async function main(args) {
     }
   }
   const accounts = hub && accountsDir ? readAccounts(accountsDir) : undefined;
-  // the catalogue as a whole: its catalogs name only motions it holds
-  if (hub && whole && existsSync('catalogs.json') && existsSync('motions')) {
-    for (const i of checkCatalogs(resolve('catalogs.json'), new Set(listMotions(resolve('motions'))))) { console.log(`${i.at}  ${i.code}  ${i.message}`); count++; }
+  // the catalogue as a whole: its catalogs and aliases name only motions it holds
+  if (hub && whole && existsSync('motions')) {
+    const ids = new Set(listMotions(resolve('motions')));
+    if (existsSync('catalogs.json')) for (const i of checkCatalogs(resolve('catalogs.json'), ids)) { console.log(`${i.at}  ${i.code}  ${i.message}`); count++; }
+    for (const i of checkAliases(resolve('aliases.json'), ids)) { console.log(`${i.at}  ${i.code}  ${i.message}`); count++; }
   }
   for (const dir of dirs) {
     const issues = checkMotion(dir, {hub, author, authorId, was, accounts});

@@ -21,7 +21,9 @@ npx @motionhub/cli get <id> [--out <dir>] [--private]
 npx @motionhub/cli get
 ```
 
-The newest version of a motion, by its id (`@iamsuosi/lab-notebook`), into `./motions/<id>/`, checked against the SHA-256 in the index and recorded in `./motions.lock.json`. A project holds as many motions as its film uses, each at its id, beside its own motions in `./motions/<name>/` ([a project's motions](../SPEC.md#13-a-projects-motions)). A motion already there is kept: to take a newer version, remove its directory and get it again. With `--out` it goes into that directory instead, and is not recorded.
+The newest version of a motion, by its id (`@motionhub/lab-notebook`), into `./motions/<id>/`, checked against the SHA-256 in the index and recorded in `./motions.lock.json`. A project holds as many motions as its film uses, each at its id, beside its own motions in `./motions/<name>/` ([a project's motions](../SPEC.md#13-a-projects-motions)). A motion already there is kept: to take a newer version, remove its directory and get it again. With `--out` it goes into that directory instead, and is not recorded.
+
+When a deliberate scope migration has retired an id, `get <old-id>` follows the index's alias, says where the motion moved, and records the new canonical id. Restoring an existing old lockfile is different: it keeps the recorded old package URL, version and SHA-256, so a historical film's dependencies do not change.
 
 With `--private`, the newest version of a motion you [uploaded](#upload-list-delete), downloaded signed in, checked against its SHA-256 and recorded in the lock as private.
 
@@ -35,8 +37,8 @@ What a project took from motionhub, so the same film is made in the same motions
 {
   "lockfileVersion": 1,
   "motions": {
-    "@iamsuosi/lab-notebook": {"version": "1.0.2", "sha256": "<the SHA-256 of its package>"},
-    "@iamsuosi/red-pencil": {"version": "1.0.2", "sha256": "<the SHA-256 of its package>"}
+    "@motionhub/lab-notebook": {"version": "1.0.2", "sha256": "<the SHA-256 of its package>"},
+    "@motionhub/red-pencil": {"version": "1.0.2", "sha256": "<the SHA-256 of its package>"}
   }
 }
 ```
@@ -81,7 +83,7 @@ npx @motionhub/cli delete <id>[@<version>]
 
 A motion of your own, kept on motionhub.dev for you alone: not in git, not in the index, on no page, and only your account can list, download or delete it. It is a motion in this format like any other: `upload` checks it against the format (not the hub's rules, since it is published nowhere), packs it as `publish` does and keeps that version; motionhub.dev checks the package as it checks a published one. Its scope and its one author are your own handle. A version, once kept, never changes: to upload a change, raise `version` in `motion.json`. You keep at most 20 uploaded motions and 20 versions of each, each at most 1 MB packed.
 
-`list` prints each motion you uploaded, its newest version first. `delete` removes one version (`@iamsuosi/ledger@1.0.0`) or every version of a motion; copies already taken into a project stay there. Take one into a project with `get <id> --private`.
+`list` prints each motion you uploaded, its newest version first. `delete` removes one version (`@motionhub/ledger@1.0.0`) or every version of a motion; copies already taken into a project stay there. Take one into a project with `get <id> --private`.
 
 When the command line is not signed in, `upload`, `list`, `delete` and `get --private` sign in first, as `login` does. Before 0.11.0 these were `private push`, `private list` and `private delete`.
 

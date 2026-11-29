@@ -33,7 +33,7 @@ const USAGE = `usage: motionhub check [dir or MOTION.md ...] [--format-only] [--
 check   a motion against the motion format (https://github.com/motionhubdev/motionhub/blob/main/SPEC.md) and motionhub's
         rules; with no directory, the current directory when it is a motion, else every motion under ./motions/
 search  motionhub.dev's motions that have every word
-get     the newest version of a motion (@iamsuosi/lab-notebook) into ./motions/<id>/, checked against its SHA-256 and
+get     the newest version of a motion (@motionhub/lab-notebook) into ./motions/<id>/, checked against its SHA-256 and
         recorded in ./motions.lock.json (with --out, into that directory, unrecorded); with no id, every motion the lock
         records, at its version: one missing is taken, one there is checked to be the copy as published. With
         --private, one you uploaded, signed in

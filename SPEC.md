@@ -282,7 +282,7 @@ A film can be made in more than one motion: one look for its titles and another 
 
 ```
 motions/
-  @iamsuosi/red-pencil/    a copy taken from a hub, at its id
+  @motionhub/red-pencil/    a copy taken from a hub, at its id
   @ana/ledger-pencil/
   my-look/                 a motion of the project's own
 ```
