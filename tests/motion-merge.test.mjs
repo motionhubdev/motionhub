@@ -59,6 +59,13 @@ test('a clean approved submission merges only with the merge App token and exact
   assert.ok(calls.every((call) => call.auth === 'Bearer synthetic-merge-token'));
 });
 
+test('a retry uses the live approval rather than a fresh model sample', async () => {
+  const calls = mockGithub();
+  const freshComment = {...result(), verdict: 'comment', humanReview: 'A new sample asked for a person', findings: [{severity: 'blocking', path: null, detail: 'A new sample finding'}]};
+  assert.equal((await mergeSubmission(context(), freshComment, 'synthetic-merge-token')).merged, true);
+  assert.equal(calls.some((call) => call.method === 'PUT'), true);
+});
+
 test('disabled automatic merging does not contact GitHub', async () => {
   process.env.OPENCODE_AUTO_MERGE = 'false';
   let called = false;
