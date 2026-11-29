@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {checkLlm, checksReady, eligibleSubmission, publish, validate, validateAnswer} from '../.github/scripts/motion-review.mjs';
+import {checkLlm, checksReady, eligibleSubmission, publish, submissionSource, validate, validateAnswer} from '../.github/scripts/motion-review.mjs';
 
 const HEAD = 'a'.repeat(40), APP = 'motionhub-dev[bot]';
 let root, originalFetch, saved;
@@ -106,6 +106,8 @@ test('the check-llm command completes successfully through the real CLI dispatch
 
 test('only the App\'s same-repository share submissions with motion and account files are eligible', () => {
   const files = context().files;
+  assert.equal(submissionSource(submission(), APP), true);
+  assert.equal(submissionSource({...submission(), user: {type: 'User', login: 'maintainer'}}, APP), false, 'ordinary PRs skip before reading files');
   assert.equal(eligibleSubmission(submission(), files, APP), true);
   for (const pr of [
     {...submission(), draft: true},

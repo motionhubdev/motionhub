@@ -66,11 +66,16 @@ async function pages(path, most = 3) {
   fail('GitHub did not list the complete submission within the review limit.');
 }
 
-/** Only the App's protected, same-repository share branches are submissions this agent may review. */
-export function eligibleSubmission(pr, files, app) {
+/** The source identity can skip ordinary maintainer PRs before their potentially large file list is read. */
+export function submissionSource(pr, app) {
   return pr?.state === 'open' && !pr.draft && pr.user?.type === 'Bot' && pr.user.login === app
     && pr.head?.repo?.full_name === process.env.GITHUB_REPOSITORY && pr.base?.repo?.full_name === process.env.GITHUB_REPOSITORY
-    && typeof pr.head.ref === 'string' && pr.head.ref.startsWith('share/')
+    && typeof pr.head.ref === 'string' && pr.head.ref.startsWith('share/');
+}
+
+/** Only the App's protected, same-repository share branches are submissions this agent may review. */
+export function eligibleSubmission(pr, files, app) {
+  return submissionSource(pr, app)
     && files.length > 0 && files.length <= 300
     && files.some((file) => file.path.startsWith('motions/'))
     && files.every((file) => pathOK(file.path) && /^(motions|accounts)\//.test(file.path));
@@ -109,7 +114,7 @@ export async function prepare(destination) {
   const number = Number(process.env.PR), head = process.env.HEAD_SHA;
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo ?? '') || !Number.isSafeInteger(number) || number < 1 || !/^[0-9a-f]{40}$/.test(head ?? '') || !app) fail();
   const pr = await github(`/repos/${repo}/pulls/${number}`);
-  if (pr.head?.sha !== head) { output('review', 'skip'); return; }
+  if (pr.head?.sha !== head || !submissionSource(pr, app)) { output('review', 'skip'); return; }
   const files = await pullFiles(number);
   const linked = files.some((file) => {
     try { return lstatSync(join('pr', file.path)).isSymbolicLink(); } catch { return false; }
