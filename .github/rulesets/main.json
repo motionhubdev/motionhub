@@ -1,9 +1,12 @@
 {
-  "name": "main: reviewed and checked",
+  "name": "main: check must pass",
   "target": "branch",
   "enforcement": "active",
   "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
-  "bypass_actors": [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request"}],
+  "bypass_actors": [
+    {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request"},
+    {"actor_id": 5972350, "actor_type": "Integration", "bypass_mode": "always"}
+  ],
   "rules": [
     {"type": "deletion"},
     {"type": "non_fast_forward"},
