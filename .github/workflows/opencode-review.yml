@@ -15,6 +15,11 @@ on:
         description: Motion submission pull request number
         required: true
         type: number
+      retry:
+        description: Retry a previously reviewed submission without posting a duplicate review
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 concurrency:
@@ -85,6 +90,7 @@ jobs:
           MOTIONHUB_BOT: ${{ vars.MOTIONHUB_BOT }}
           PR: ${{ steps.target.outputs.pr }}
           HEAD_SHA: ${{ steps.target.outputs.head }}
+          REVIEW_RETRY: ${{ inputs.retry == true }}
         run: node .github/scripts/motion-review.mjs prepare "$RUNNER_TEMP/review-context.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.prepare.outputs.review == 'ready'

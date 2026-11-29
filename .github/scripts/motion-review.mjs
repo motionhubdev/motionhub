@@ -118,7 +118,7 @@ export async function prepare(destination) {
   const runs = (await github(`/repos/${repo}/commits/${head}/check-runs?per_page=100`)).check_runs ?? [];
   if (!checksReady(head, runs)) { output('review', 'wait'); return; }
   const reviews = await pages(`/repos/${repo}/pulls/${number}/reviews`);
-  if (alreadyReviewed(reviews, head)) { output('review', 'skip'); return; }
+  if (alreadyReviewed(reviews, head) && process.env.REVIEW_RETRY !== 'true') { output('review', 'skip'); return; }
   const commits = await pages(`/repos/${repo}/pulls/${number}/commits`);
   if (commits.at(-1)?.sha !== head) { output('review', 'skip'); return; }
   const who = submitter(commits, app, pr.head.ref);
