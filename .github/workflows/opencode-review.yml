@@ -213,6 +213,7 @@ jobs:
       - name: Merge only an approved, unchanged, eligible motion submission
         env:
           MOTIONHUB_BOT: ${{ vars.MOTIONHUB_BOT }}
+          OPENCODE_AUTO_APPROVE: ${{ vars.OPENCODE_AUTO_APPROVE }}
           OPENCODE_AUTO_MERGE: ${{ vars.OPENCODE_AUTO_MERGE }}
           MOTION_MERGE_APP_ID: ${{ secrets.MOTION_MERGE_APP_ID }}
           MOTION_MERGE_APP_PRIVATE_KEY: ${{ secrets.MOTION_MERGE_APP_PRIVATE_KEY }}
