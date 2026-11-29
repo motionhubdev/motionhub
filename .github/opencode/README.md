@@ -56,6 +56,8 @@ The main ruleset must exempt **only this App's Integration actor**, so the merge
 
 Only after that App and ruleset entry exist, set `OPENCODE_AUTO_MERGE=true`. If either is missing or wrong, merging fails closed; it never falls back to a maintainer token or to disabling code-owner review globally. A first submission still waits for a person. Merging triggers the existing site verification, pin and deploy path; no production credential is given to the merge job.
 
+To recover an already reviewed PR after fixing merge configuration, run **motion-review** manually with its PR number and `retry=true`. This allows the run to reach the merge job, while `publish` still deduplicates the existing review; every live gate and the exact head are checked again.
+
 ## Credential and prompt-injection boundaries
 
 The context job has read-only repository, check and pull-request access. The inference job receives the model credential but no GitHub write token. The publication job receives a pull-request write token but no model credential. The optional merge job's `GITHUB_TOKEN` is read-only; only the dedicated merge App receives contents and pull-request write, and it has no model credential. Checkout credentials are never persisted.
