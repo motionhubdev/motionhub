@@ -1,0 +1,30 @@
+{
+  "bpm": 112,
+  "root": 220,
+  "kit": ["hat", "rim", "bass"],
+  "bed": 0.3,
+  "roles": {
+    "draw": [
+      {"voice": "ratchet", "rate": 44, "lo": 2400, "hi": 7200, "len": 0.15, "accel": 0.6, "gain": 0.9},
+      {"voice": "square", "freq": 1175, "len": 0.1, "gain": 0.12}
+    ],
+    "count": [
+      {"voice": "chime", "freq": 1568, "len": 1.0, "gain": 0.7},
+      {"voice": "tone", "freq": 3136, "len": 0.25, "decay": 0.1, "gain": 0.25}
+    ],
+    "cut": [
+      {"voice": "scratch", "lo": 1100, "hi": 6000, "gain": 0.9},
+      {"voice": "swish", "lo": 400, "hi": 3200, "rise": 0.7, "gain": 0.4}
+    ],
+    "move": {"voice": "scratch", "lo": 3200, "hi": 8800, "gain": 0.5},
+    "land": [
+      {"voice": "click", "lo": 1500, "hi": 5500, "len": 0.03, "gain": 0.8},
+      {"voice": "thump", "freq": 165, "len": 0.08, "drop": 0.3, "gain": 0.4}
+    ],
+    "out": [
+      {"voice": "chime", "freq": 1046, "len": 1.6, "gain": 0.6},
+      {"voice": "chime", "freq": 1568, "len": 1.4, "gain": 0.35},
+      {"voice": "thump", "freq": 110, "len": 0.3, "drop": 0.4, "gain": 0.4}
+    ]
+  }
+}
