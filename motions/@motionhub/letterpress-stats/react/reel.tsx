@@ -11,13 +11,23 @@ import {Colophon} from './parts/colophon.tsx';
 import {Feed} from './parts/feed.tsx';
 
 export const reel = {seconds: 21, width: 1920, height: 1080};
-/** What happens when, for the motion's sound (sound.json): sorts slide in, the press comes down, a sheet is fed */
+/** Each sort of `text` landing in the stick, over `dur` seconds from `start` (as PressLine sets them): a run up the pentatonic scale */
+const STEPS = [0, 3, 5, 7, 10, 12, 15];
+function sorts(text: string, start: number, dur: number, from = 0) {
+  const n = [...text].length;
+  return [...text].flatMap((c, i) => (c === ' ' ? [] : [{at: +(start + ((i + 5) / (n + 4)) * dur).toFixed(3), role: 'land', pitch: STEPS[(i + from) % STEPS.length], gain: i % 4 === 0 ? 0.85 : 0.55}]));
+}
+/** What happens when, for the motion's sound (sound.json): sorts clack into the stick, the press comes down, the roller runs, a sheet is fed */
 export const cues = [
-  {at: 0.2, role: 'draw', dur: 1.2}, {at: 1.6, role: 'land'}, {at: 2.0, role: 'move'},
-  {at: 3.8, role: 'cut', dur: 0.6}, {at: 4.5, role: 'draw', dur: 0.8}, {at: 5.4, role: 'land'},
-  {at: 7.4, role: 'cut', dur: 0.6}, {at: 8.2, role: 'draw', dur: 0.6}, {at: 8.92, role: 'land'}, {at: 9.2, role: 'draw', dur: 0.6}, {at: 9.92, role: 'land'},
-  {at: 11.4, role: 'cut', dur: 0.6}, {at: 12.3, role: 'count'}, {at: 12.8, role: 'count'}, {at: 13.3, role: 'count'}, {at: 13.8, role: 'count'}, {at: 14.2, role: 'move'},
-  {at: 16.8, role: 'cut', dur: 0.6}, {at: 17.6, role: 'draw', dur: 0.6}, {at: 18.3, role: 'land'}, {at: 19.0, role: 'out'},
+  ...sorts('Words you', 0.2, 0.6), ...sorts('can touch', 0.8, 0.6, 2), {at: 1.6, role: 'count', gain: 1.4}, {at: 2.0, role: 'move', dur: 0.4},
+  {at: 3.8, role: 'cut', dur: 0.6},
+  ...sorts('42', 4.5, 0.8, 3), ...sorts('lines', 4.82, 0.48, 1), {at: 5.4, role: 'count', gain: 1.4},
+  {at: 7.4, role: 'cut', dur: 0.6},
+  ...sorts('180', 8.2, 0.64), {at: 8.8, role: 'move', dur: 0.3, gain: 0.6}, {at: 8.92, role: 'count', gain: 1.1}, ...sorts('49', 9.2, 0.64, 4), {at: 9.92, role: 'count', gain: 1.5},
+  {at: 11.4, role: 'cut', dur: 0.6},
+  {at: 12.3, role: 'draw', pitch: 0}, {at: 12.8, role: 'draw', pitch: 3}, {at: 13.3, role: 'draw', pitch: 7}, {at: 13.8, role: 'draw', pitch: 12, gain: 1.2}, {at: 14.1, role: 'move', dur: 0.3},
+  {at: 16.8, role: 'cut', dur: 0.6},
+  ...sorts('Set & printed', 17.6, 0.66), {at: 18.32, role: 'count', gain: 1.3}, {at: 18.5, role: 'move', dur: 0.25, gain: 0.5}, {at: 18.8, role: 'out'},
 ];
 
 const Opening = ({t}: {t: number}) => (

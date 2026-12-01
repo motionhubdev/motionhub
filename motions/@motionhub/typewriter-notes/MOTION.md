@@ -32,6 +32,7 @@ Not Red Pencil (a printed page marked up in red pen: here the page is being type
 
 - **Typing**: a letter is one keystroke, a space 0.6, a run of one key (an indent, a rule, a leader) 0.15 to 0.2. Read-aloud pace is about 14 keystrokes a second; a brisk reel types up to 30. A struck letter lands 8 per cent large and settles in one keystroke.
 - **Return**: four keystrokes' time: the red type guide under the typing point slides back to the margin while the sheet feeds up one line (64 px).
+- **Sound**: the machine is the music, over a near-silent room and a soft hat at 96 bpm. Every keystroke is its own typebar strike, on the tick it is struck, a shade higher or lower and harder or softer by its key; the space bar and held leaders are soft; red letters and the struck boxes hit the other half of the ribbon a little brighter. Each return is the carriage ratcheting back with the bell; a sheet is pulled out with a long swish and rolled in on the platen's ratchet; the pencil scratches; the stamp lands with a heavy thump.
 - **Corrections**: `~word~` types the word, backs up, and strikes it through with x; `_word_` types it, backs up, and underlines it. Use one per sheet at most, for a real change of mind.
 - **Pencil**: the note is written left to right over about 0.8 s, then its arrow is drawn in 0.4 s.
 - **Stamp**: it comes down from above in 0.2 s and lands at once, at full ink; nothing bounces.

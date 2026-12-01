@@ -8,13 +8,21 @@ import {Tip} from './parts/tip.tsx';
 import {Done} from './parts/done.tsx';
 
 export const reel = {seconds: 21.5, width: 1920, height: 1080};
-/** What happens when, for the motion's sound (sound.json): cards are laid and flicked, drawings drawn, the stamp lands */
+/** What happens when, for the motion's sound (sound.json): cards slap down and flick away, each new step plucks its tab a step
+ * higher, the pencil draws, the stamp comes down and the tune resolves */
 export const cues = [
-  {at: 0.2, role: 'land'}, {at: 3.3, role: 'move', dur: 0.5}, {at: 3.9, role: 'draw', dur: 0.9},
-  {at: 5.8, role: 'cut', dur: 0.5}, {at: 6.4, role: 'draw', dur: 0.9}, {at: 8.2, role: 'cut', dur: 0.5}, {at: 8.8, role: 'draw', dur: 0.9},
-  {at: 10.0, role: 'land'}, {at: 11.4, role: 'cut', dur: 0.5}, {at: 12.0, role: 'draw', dur: 0.9},
-  {at: 13.4, role: 'move', dur: 0.5}, {at: 13.8, role: 'land'}, {at: 14.1, role: 'land'}, {at: 14.6, role: 'draw', dur: 0.3}, {at: 14.85, role: 'draw', dur: 0.3},
-  {at: 16.6, role: 'move', dur: 0.4}, {at: 17.1, role: 'draw', dur: 0.9}, {at: 18.5, role: 'cut', dur: 0.4}, {at: 19.6, role: 'out'},
+  {at: 0.2, role: 'move', dur: 0.5, gain: 0.7}, {at: 0.75, role: 'land', gain: 1.1},
+  {at: 0.78, role: 'count', pitch: -5, gain: 0.5}, {at: 0.86, role: 'count', pitch: -3, gain: 0.5}, {at: 0.94, role: 'count', pitch: 0, gain: 0.6},
+  {at: 3.25, role: 'move', dur: 0.55}, {at: 3.8, role: 'land', gain: 1.1}, {at: 3.9, role: 'count', pitch: 0}, {at: 3.95, role: 'draw', dur: 0.85},
+  {at: 5.8, role: 'cut', dur: 0.5}, {at: 6.05, role: 'count', pitch: 2}, {at: 6.4, role: 'draw', dur: 0.9},
+  {at: 8.2, role: 'cut', dur: 0.5}, {at: 8.45, role: 'count', pitch: 4}, {at: 8.8, role: 'draw', dur: 0.9},
+  {at: 10.0, role: 'land', gain: 0.8}, {at: 10.05, role: 'count', pitch: 9, gain: 0.5}, {at: 11.1, role: 'move', dur: 0.2, gain: 0.5},
+  {at: 11.4, role: 'cut', dur: 0.5}, {at: 11.65, role: 'count', pitch: 7}, {at: 12.0, role: 'draw', dur: 0.9},
+  {at: 13.4, role: 'move', dur: 0.5}, {at: 14.36, role: 'land'}, {at: 14.64, role: 'land', gain: 0.8},
+  {at: 14.64, role: 'draw', dur: 0.35, gain: 0.8}, {at: 14.99, role: 'count', pitch: 12}, {at: 14.85, role: 'draw', dur: 0.35, gain: 0.8}, {at: 15.2, role: 'count', pitch: -6, gain: 0.7},
+  {at: 16.5, role: 'move', dur: 0.4}, {at: 17.0, role: 'land'}, {at: 17.05, role: 'count', pitch: 9}, {at: 17.1, role: 'draw', dur: 0.9},
+  {at: 18.5, role: 'cut', dur: 0.4, gain: 0.7}, {at: 19.16, role: 'land', gain: 1.1}, {at: 19.65, role: 'out', gain: 1.4},
+  {at: 19.85, role: 'count', pitch: 7, gain: 0.8}, {at: 20.0, role: 'count', pitch: 12, gain: 1.1}, {at: 20.15, role: 'count', pitch: 16, gain: 0.9},
 ];
 
 // ---- the drawings, two colours of line, drawn for this reel ----

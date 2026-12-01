@@ -1,65 +1,33 @@
 {
- "bpm": 92,
- "root": 110,
- "kit": [
-  "room",
-  "hat"
- ],
- "roles": {
-  "draw": {
-   "voice": "keys",
-   "gain": 1
-  },
-  "land": [
-   {
-    "voice": "thump",
-    "freq": 120,
-    "len": 0.12,
-    "drop": 0.4,
-    "gain": 0.6
-   },
-   {
-    "voice": "click",
-    "lo": 900,
-    "hi": 4000,
-    "len": 0.04,
-    "gain": 0.8
-   }
-  ],
-  "count": {
-   "voice": "chime",
-   "freq": 1568,
-   "len": 0.7,
-   "gain": 0.5
-  },
-  "move": {
-   "voice": "scratch",
-   "lo": 2000,
-   "hi": 6500,
-   "gain": 0.6
-  },
-  "cut": {
-   "voice": "swish",
-   "lo": 400,
-   "hi": 3500,
-   "rise": 0.2,
-   "gain": 0.8
-  },
-  "out": [
-   {
-    "voice": "thump",
-    "freq": 80,
-    "len": 0.25,
-    "drop": 0.5,
-    "gain": 1
-   },
-   {
-    "voice": "click",
-    "lo": 500,
-    "hi": 2500,
-    "len": 0.05,
-    "gain": 0.5
-   }
-  ]
- }
+  "bpm": 96,
+  "root": 110,
+  "kit": ["room", "hat"],
+  "bed": 0.16,
+  "roles": {
+    "draw": [
+      {"voice": "click", "lo": 900, "hi": 4800, "len": 0.018, "gain": 1},
+      {"voice": "thump", "freq": 230, "len": 0.035, "drop": 0.5, "gain": 0.45},
+      {"voice": "click", "lo": 5000, "hi": 10000, "len": 0.006, "gain": 0.25}
+    ],
+    "count": [
+      {"voice": "click", "lo": 1300, "hi": 6500, "len": 0.022, "gain": 1},
+      {"voice": "thump", "freq": 300, "len": 0.05, "drop": 0.4, "gain": 0.55},
+      {"voice": "tone", "freq": 1975, "len": 0.05, "decay": 0.02, "gain": 0.18}
+    ],
+    "land": [
+      {"voice": "chime", "freq": 2637, "len": 0.55, "gain": 0.55},
+      {"voice": "ratchet", "rate": 42, "lo": 1200, "hi": 5200, "len": 0.13, "accel": -0.4, "gain": 0.8},
+      {"voice": "thump", "freq": 120, "len": 0.08, "drop": 0.3, "gain": 0.35}
+    ],
+    "move": {"voice": "scratch", "lo": 1800, "hi": 5500, "gain": 0.5},
+    "cut": [
+      {"voice": "swish", "lo": 300, "hi": 2800, "rise": 0.25, "gain": 0.9},
+      {"voice": "ratchet", "rate": 22, "lo": 800, "hi": 3500, "len": 1.0, "accel": 0.6, "gain": 0.5}
+    ],
+    "out": [
+      {"voice": "thump", "freq": 62, "len": 0.3, "drop": 0.4, "gain": 1},
+      {"voice": "click", "lo": 600, "hi": 3000, "len": 0.04, "gain": 0.7},
+      {"voice": "noise", "lo": 200, "hi": 1600, "len": 0.12, "fade": "hit", "gain": 0.5}
+    ]
+  }
 }

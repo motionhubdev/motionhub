@@ -33,8 +33,11 @@ Not Red Pencil (no printed page or margin notes; the pen only loops, ticks or un
 - **The pen**: once the line it marks is out, a loop around it, a tick in its left margin or an underline is drawn in about 0.5 s, with a hand's small wobble, overshooting its start a little.
 - **A chit** drops onto the counter beside the receipt in 0.35 s, from a little above and turned, settling flat with its shadow closing in.
 - **Tearing off**: the strip is torn at the mouth and lifted up and out of the frame in about 0.55 s, turning a few degrees and gathering speed (`tear`); a fresh torn edge is left in the mouth.
-- Sound follows the print: a printer's chatter while paper rises, a scratch for the pen and the tear.
 - Nothing else moves: no camera, no zoom, no drift while a receipt is held.
+
+## Sound
+
+A tight counter groove at 112 bpm: hats, rim and bass. Every line the head prints is a short, accelerating chatter with a thin thermal whine, its pitch nudged from line to line; a rule chatters lower, the bar pattern higher and louder, and a blank feed is silent. A total rings the till: one bright ding. The ballpoint is a high scratch, a chit drops with a soft click, and the tear is a long ripping scratch. The last stub ends on a two-bell chord.
 
 ## Composition
 

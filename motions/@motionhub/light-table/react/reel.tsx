@@ -10,13 +10,22 @@ import {Tape} from './parts/tape.tsx';
 import {Final} from './parts/final.tsx';
 
 export const reel = {seconds: 22, width: 1920, height: 1080};
-/** What happens when, for the motion's sound (sound.json): the light comes on, slides are laid, the loupe glides, the pencil writes */
+/** What happens when, for the motion's sound (sound.json): the tubes flicker on, slides chink onto the glass, the loupe glides, the
+ * grease pencil writes, the carousel advances, the moon's frames light up a scale, and the light goes off */
 export const cues = [
-  {at: 0.05, role: 'land'}, {at: 0.8, role: 'draw', dur: 0.8}, {at: 1.7, role: 'land'}, {at: 2.2, role: 'land'},
-  {at: 4.4, role: 'land'}, {at: 4.6, role: 'move', dur: 1.4}, {at: 7.6, role: 'draw', dur: 0.6},
-  {at: 9.4, role: 'cut', dur: 0.6}, {at: 10.0, role: 'land'}, {at: 10.5, role: 'land'}, {at: 11.6, role: 'move', dur: 0.8}, {at: 13.0, role: 'draw', dur: 0.6},
-  {at: 14.8, role: 'cut', dur: 0.6}, {at: 15.6, role: 'draw', dur: 0.8}, {at: 16.6, role: 'count'}, {at: 17.1, role: 'count'}, {at: 17.6, role: 'count'}, {at: 18.1, role: 'count'},
-  {at: 19.2, role: 'cut', dur: 0.6}, {at: 20.0, role: 'out'},
+  {at: 0.0, role: 'out', dur: 0.6}, {at: 0.8, role: 'land', pitch: -5, gain: 0.5}, {at: 1.15, role: 'draw', dur: 0.6, gain: 0.7},
+  {at: 1.87, role: 'draw', dur: 0.25, gain: 0.45}, {at: 2.1, role: 'land'}, {at: 2.32, role: 'draw', dur: 0.2, gain: 0.45}, {at: 2.5, role: 'land', pitch: 7, gain: 1.2},
+  {at: 4.4, role: 'land', pitch: 12, gain: 0.7}, {at: 4.6, role: 'move', dur: 1.4}, {at: 6.0, role: 'count', pitch: 7, gain: 0.6},
+  {at: 7.1, role: 'move', dur: 0.3, pitch: 5, gain: 0.5}, {at: 7.6, role: 'draw', dur: 0.8}, {at: 8.4, role: 'count', pitch: 12, gain: 0.8},
+  {at: 9.4, role: 'cut', dur: 0.6}, {at: 9.6, role: 'land', pitch: -5, gain: 0.5}, {at: 9.95, role: 'draw', dur: 0.45, gain: 0.7},
+  {at: 10.07, role: 'draw', dur: 0.25, gain: 0.45}, {at: 10.3, role: 'land', pitch: 2}, {at: 10.52, role: 'draw', dur: 0.2, gain: 0.45}, {at: 10.7, role: 'land', pitch: 9, gain: 1.1},
+  {at: 11.6, role: 'move', dur: 0.8}, {at: 12.4, role: 'land', pitch: 4, gain: 1.2},
+  {at: 13.0, role: 'draw', dur: 0.8}, {at: 13.8, role: 'count', pitch: 12, gain: 1.0},
+  {at: 14.8, role: 'cut', dur: 0.6}, {at: 15.4, role: 'land', pitch: -5, gain: 0.5}, {at: 15.6, role: 'move', dur: 0.7, gain: 0.6}, {at: 15.75, role: 'draw', dur: 0.45, gain: 0.7},
+  {at: 16.3, role: 'land', pitch: 0, gain: 0.9},
+  {at: 16.6, role: 'count', pitch: 0}, {at: 17.1, role: 'count', pitch: 2}, {at: 17.6, role: 'count', pitch: 4}, {at: 18.1, role: 'count', pitch: 7}, {at: 18.6, role: 'count', pitch: 12, gain: 1.3},
+  {at: 19.2, role: 'cut', dur: 0.6}, {at: 19.97, role: 'draw', dur: 0.3, gain: 0.45}, {at: 20.05, role: 'land', pitch: 4, gain: 1.1}, {at: 20.1, role: 'out', dur: 0.6, pitch: -5, gain: 0.7},
+  {at: 20.5, role: 'draw', dur: 0.6, gain: 0.6}, {at: 21.0, role: 'count', pitch: 7, gain: 0.9},
 ];
 
 // ---- the pictures on the slides, drawn for this reel ----

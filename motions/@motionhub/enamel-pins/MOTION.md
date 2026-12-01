@@ -34,7 +34,7 @@ Not Clay World (no 3D modelling, no clay, no tabletop scene), not Riso Pop (no p
 - **Order**: pins on a board are pressed 0.25 to 0.4 s apart, the main one (a banner or badge) first or last, decorations between.
 - **A felt sheet** (0.6 s) slides in from the right over the board, carrying the next scene's pins, its stitched leading edge casting a shadow (`slide`).
 - **The close**: the backing card slides up from below, the name's banner is pressed onto it, then its line appears.
-- Held pins stay still. The sound is a soft thump and click for each press and a small chime for a glint.
+- Held pins stay still. The sound is bright and bouncy, in C major over a clap-and-arpeggio groove at 118 bpm: each press is a metallic pop pitched up the chord (a row of pins plays an arpeggio), each glint a high chime sparkle, a big badge a marimba note, a sliding felt sheet a soft low swish, and the end a chime chord.
 
 ## Composition
 

@@ -36,6 +36,10 @@ Not Lab Notebook (no squared page, no diagram worked out by hand), not Origami (
 - **The stamp** comes down from half again its size in 0.3 s and lands slightly tilted.
 - Hold each card long enough to read its line twice: two to three seconds.
 
+## Sound
+
+Light and bouncy at 104 bpm: kick, claps on two and four, a sixteenth-note shaker and a little bass. A card slaps down with a paper click; flicked away it is a quick bright whoosh. Each new step plucks its tab one step higher up a major pentatonic, so a how-to climbs as it goes; a note card adds a high pluck, and a don't drops low. The pencil is a light graphite scratch. The stamp lands with a thump and a crack, and three plucks resolve the tune.
+
 ## Composition
 
 The stack sits a little left of centre with its tabs to the right; a tip card overlaps its lower right corner. On a card, the number and "step n of N" sit top left, the instruction under them on the left, the drawing on the right. A title card sits in the middle with a paper clip; the done card the same, its stamp on the lower right corner. Captions are a strip of card with a terracotta rule.

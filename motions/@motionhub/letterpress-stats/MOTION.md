@@ -36,6 +36,10 @@ Not Riso Pop (no halftones, no second ink overprinting, no bright pink), not Red
 - **Feed**: a new sheet slides up from the bottom over 0.6 s, its edge casting a soft shadow, already printed with what comes next.
 - Held sheets do not move: no drift, no zoom. The press lands on the beat when there is music.
 
+## Sound
+
+A slow, heavy shop floor at 88 bpm: kick, rim, a low bass and the room. Each sort clacks into the stick as a short woody click, and a line of them climbs a little minor-pentatonic run (`pitch`), the first of every four leaning harder. The press is the loudest thing in the film: a deep thud with the room shaking under it, one per impression. The roller and an ornament are a soft swish; a sheet fed through is a dry paper slide; a list's rows ring like small metal sorts, rising to the marked row. The bed stays under the clacks, so a held page is quiet.
+
 ## Composition
 
 Margins of 140 px. A headline is centred, with an ornamental rule under it; a figure sits on the left with its unit beside it and its label between two rules; a comparison is two centred columns with a vermilion leaf between; a list is a centred column with dot leaders. Folios and notes sit small in the top corners. Captions are a strip of stock with a vermilion rule.

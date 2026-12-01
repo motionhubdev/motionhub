@@ -39,6 +39,10 @@ Not Screen Desk (no app windows or devices), not Evidence Board (no felt, pins o
 - **Between scenes** the slides are pushed off one side and the next set pushed on from the other in 0.6 s; the table does not move.
 - **The end**: one slide is left centred, the room darkens round it and one line is written under it.
 
+## Sound
+
+A cool, airy room at 76 bpm: a soft pad, room tone and a faint shaker. The tubes flicker on with a buzzing hum, and go off the same way at the end. A slide meets the glass with a bright chink, its after a fifth above its before; the loupe glides with a breath of air and a high glass bell. Grease pencil is a low, waxy scratch, and a mark that lands rings once. A carousel-style ratchet advances to the next pair. A run of frames lights up a rising scale, the last one loudest.
+
 ## Composition
 
 The table fills the frame with a 90 px dark margin. Two slides sit side by side at about a third of the frame each; a slide laid over sits in the middle. A tape title sits at the top, tilted a degree or two. A mark sits on the picture, its note in the clear light beside the slide. A strip runs across the middle with words under each frame. Captions sit at the bottom on a strip of the table's light with a red rule.

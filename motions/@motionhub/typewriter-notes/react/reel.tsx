@@ -32,25 +32,31 @@ const C0 = F2 + 1.2, C1 = C0 + scriptLength(SUMS) / RATE, NOTE2 = C1 + 0.4, STAM
 
 export const reel = {seconds: 28, width: 1920, height: 1080};
 
-const runs = (lines: string[], start: number, rate: number) => {
-  const s = script(lines);
-  const out: {at: number; role: string; dur?: number}[] = [];
-  let from = 0;
-  for (const r of [...s.returns, s.length]) {
-    out.push({at: start + from / rate, role: 'draw', dur: (r - from) / rate});
-    if (r < s.length) out.push({at: start + r / rate, role: 'land'});
-    from = r + 4;
+type Cue = {at: number; role: string; dur?: number; pitch?: number; gain?: number};
+/**
+ * Every keystroke of a sheet, on the tick it is struck: a letter is a typebar strike (draw), a little higher or lower and
+ * harder or softer by its key, a red one strikes through the other half of the ribbon (count), the space bar and a held
+ * leader are soft; each return is the carriage sliding back on its ratchet with the bell (land)
+ */
+const strikes = (lines: string[], start: number, rate: number) => {
+  const s = script(lines), out: Cue[] = [];
+  for (const e of s.events) {
+    const at = start + e.tick / rate, code = e.ch.charCodeAt(0);
+    if (e.ch === ' ') out.push({at, role: 'draw', pitch: -7, gain: 0.3});
+    else if (e.ch === '.' || e.ch === '-' || e.ch === '=') out.push({at, role: 'draw', pitch: -3, gain: 0.35});
+    else out.push({at, role: e.red ? 'count' : 'draw', pitch: (code * 7) % 5 - 2, gain: 0.72 + ((code * 13) % 4) * 0.09});
   }
+  for (const r of s.returns) out.push({at: start + r / rate, role: 'land', dur: 4 / rate});
   return out;
 };
-/** What happens when, for the motion's sound (sound.json): keys run, the carriage returns, the bell, a pencil, a sheet out, the stamp */
-export const cues = [
-  ...runs(QUOTE, A0, RATE), {at: NOTE, role: 'move', dur: 1.1},
-  {at: F1, role: 'cut', dur: 0.5},
-  ...runs(LIST, B0, RATE), ...ITEMS.map((_, i) => ({at: TICKS + i * 0.45, role: 'land'})),
-  {at: F2, role: 'cut', dur: 0.5},
-  ...runs(SUMS, C0, RATE), {at: C1 - 0.3, role: 'count'}, {at: NOTE2, role: 'move', dur: 1.1}, {at: STAMP + 0.2, role: 'out'},
-];
+/** What happens when, for the motion's sound (sound.json): the machine is the music. Keys, returns and bells, a pencil, a sheet pulled out and rolled in, the stamp */
+export const cues: Cue[] = [
+  ...strikes(QUOTE, A0, RATE), {at: NOTE, role: 'move', dur: 1.1},
+  {at: F1, role: 'cut', dur: 1.0},
+  ...strikes(LIST, B0, RATE), ...ITEMS.map((_, i) => ({at: TICKS + i * 0.45, role: 'count', pitch: i * 2, gain: 1.3})),
+  {at: F2, role: 'cut', dur: 1.0},
+  ...strikes(SUMS, C0, RATE), {at: NOTE2, role: 'move', dur: 1.1}, {at: STAMP + 0.2, role: 'out'},
+].sort((a, b) => a.at - b.at);
 
 const k = (t: number, start: number, rate: number) => Math.max(0, (t - start) * rate);
 const span = (t: number, a: number, b: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));

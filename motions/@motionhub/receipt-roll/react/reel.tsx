@@ -9,12 +9,21 @@ import {Chit} from './parts/chit.tsx';
 import {LastStub} from './parts/close.tsx';
 
 export const reel = {seconds: 21.5, width: 1920, height: 1080};
-/** What happens when, for the motion's sound (sound.json): the head prints, the pen marks, a chit lands, the roll is torn */
+/** The head's chatter for each printed line of `kinds` (t text, r rule, c code, g a blank feed), RATE seconds apart from `start` */
+const LINE = [0, 2, 0, 3, 0, 2, 5, 0];
+function printed(kinds: string, start: number, gain = 1, from = 0) {
+  return [...kinds].flatMap((k, i) => (k === 'g' ? [] : [{at: +(start + i * 0.22).toFixed(3), role: 'draw', dur: 0.15,
+    pitch: k === 'r' ? -5 : k === 'c' ? 7 : LINE[(i + from) % LINE.length], gain: (k === 'c' ? 1.1 : k === 'r' ? 0.6 : 0.85) * gain}]));
+}
+/** What happens when, for the motion's sound (sound.json): the head chatters line by line, a total dings, the pen loops,
+ * a chit drops, the roll is torn */
 export const cues = [
-  {at: 0.3, role: 'draw', dur: 2.1}, {at: 3.8, role: 'cut', dur: 0.5},
-  {at: 4.4, role: 'draw', dur: 2.9}, {at: 7.8, role: 'move', dur: 0.5}, {at: 8.9, role: 'land'},
-  {at: 10.6, role: 'cut', dur: 0.5}, {at: 11.3, role: 'draw', dur: 2.0}, {at: 14.0, role: 'move', dur: 0.5},
-  {at: 16.6, role: 'cut', dur: 0.5}, {at: 17.3, role: 'draw', dur: 2.2}, {at: 19.6, role: 'out'},
+  ...printed('trgtttgctg', 0.3), {at: 3.8, role: 'cut', dur: 0.55},
+  ...printed('ttrtttttrtgctg', 4.4), {at: 6.58, role: 'count', gain: 1.2}, {at: 7.8, role: 'move', dur: 0.5}, {at: 8.9, role: 'land'},
+  {at: 10.6, role: 'cut', dur: 0.55},
+  ...printed('trtttrtg', 11.3, 0.9), ...printed('trtttrtg', 11.41, 0.55, 3), {at: 14.0, role: 'move', dur: 0.45}, {at: 14.45, role: 'count', pitch: 7, gain: 0.8},
+  {at: 16.6, role: 'cut', dur: 0.55},
+  ...printed('rgttgctrg', 17.3), {at: 19.4, role: 'out', gain: 1.2},
 ];
 
 const RATE = 0.22;

@@ -10,13 +10,25 @@ import {Card} from './parts/card.tsx';
 import {Sheet} from './parts/sheet.tsx';
 
 export const reel = {seconds: 20.5, width: 1920, height: 1080};
-/** What happens when, for the motion's sound (sound.json): a pin is pressed in, it glints, a sheet slides over */
+/**
+ * What happens when, for the motion's sound (sound.json): a pin pressed in pops (pitched up the C major chord, so a row of
+ * pins plays an arpeggio), its glint sparkles, a big badge lands with a marimba, a felt sheet slides over, the card rises
+ */
 export const cues = [
-  {at: 0.5, role: 'land'}, {at: 1.0, role: 'land'}, {at: 1.25, role: 'land'}, {at: 1.5, role: 'land'}, {at: 1.9, role: 'draw'},
-  {at: 3.6, role: 'move', dur: 0.6}, {at: 4.5, role: 'land'}, {at: 4.9, role: 'draw'},
-  {at: 7.6, role: 'move', dur: 0.6}, {at: 8.55, role: 'land'}, {at: 8.95, role: 'land'}, {at: 9.35, role: 'land'},
-  {at: 12.0, role: 'move', dur: 0.6}, {at: 12.85, role: 'land'}, {at: 13.2, role: 'land'}, {at: 13.5, role: 'count'},
-  {at: 16.4, role: 'move', dur: 0.6}, {at: 17.0, role: 'cut', dur: 0.6}, {at: 18.0, role: 'land'}, {at: 18.4, role: 'out'},
+  {at: 0.59, role: 'land', gain: 1.1},
+  {at: 1.19, role: 'land', pitch: 4}, {at: 1.44, role: 'land', pitch: 7}, {at: 1.69, role: 'land', pitch: 12},
+  {at: 1.45, role: 'draw', gain: 0.6}, {at: 1.7, role: 'draw', pitch: 4, gain: 0.6}, {at: 1.95, role: 'draw', pitch: 7, gain: 0.8},
+  {at: 3.6, role: 'move', dur: 0.6},
+  {at: 4.59, role: 'count'}, {at: 4.92, role: 'draw', pitch: 4, gain: 0.8}, {at: 5.39, role: 'land', pitch: 7},
+  {at: 7.6, role: 'move', dur: 0.6},
+  {at: 8.59, role: 'land'}, {at: 8.66, role: 'draw', pitch: 7, gain: 0.5}, {at: 8.7, role: 'land', pitch: -5, gain: 0.55},
+  {at: 8.99, role: 'land', pitch: 4}, {at: 9.06, role: 'draw', pitch: 11, gain: 0.5}, {at: 9.1, role: 'land', pitch: -1, gain: 0.55},
+  {at: 9.39, role: 'land', pitch: 7}, {at: 9.46, role: 'draw', pitch: 14, gain: 0.6}, {at: 9.5, role: 'land', pitch: 2, gain: 0.55},
+  {at: 12.0, role: 'move', dur: 0.6},
+  {at: 12.94, role: 'count'}, {at: 13.15, role: 'draw', pitch: 4, gain: 0.6}, {at: 13.24, role: 'count', pitch: 7},
+  {at: 13.45, role: 'draw', pitch: 11, gain: 0.6}, {at: 13.55, role: 'land', pitch: 12, gain: 1.3},
+  {at: 16.4, role: 'move', dur: 0.6},
+  {at: 17.0, role: 'cut', dur: 0.7}, {at: 17.96, role: 'land', pitch: 12, gain: 1.2}, {at: 18.15, role: 'draw', pitch: 16, gain: 0.7}, {at: 18.3, role: 'out'},
 ];
 
 const span = (t: number, a: number, d: number) => Math.max(0, Math.min(1, (t - a) / d));

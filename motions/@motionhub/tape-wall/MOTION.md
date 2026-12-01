@@ -33,7 +33,7 @@ Not Lab Notebook (no squared paper, no pen diagram), not Evidence Board (no dark
 - **The card** swings on and its tack is pushed in (0.35 s), then its lines are written one after another.
 - **Stepping back**: when a later idea arrives, earlier strips can grey a little (marker at 60 per cent); they never leave.
 - **A new sheet** (0.5 s) comes down over the whole wall from above with a deep shadow, then its four corners are taped, one after another.
-- Sound: the rip of tape, the scratch of the marker, a soft thump for a tack or a sheet.
+- Sound: the wall is the drum kit, over a loose kick, clap and rim groove at 90 bpm. Tape rips off the roll (a noisy scratch with a swish) and is pressed down with a soft thump; the marker squeaks word by word, each word pitched so a line has a contour; a tape link runs out with a fast ratchet; a tack pushes in with a click and a pop; a new sheet slaps over the wall, its corners taped down in a rising run of thumps.
 
 ## Composition
 
