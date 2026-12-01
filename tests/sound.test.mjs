@@ -106,3 +106,28 @@ test('a sample plays where its cue says, faster with pitch, looped with follow, 
   assert.deepEqual(soundIssues(sound), []);
   assert.match(soundIssues({roles: {land: {voice: 'sample', src: 'https://example.com/a.wav'}}}).join(), /sounds\/<name>\.wav/);
 });
+
+test('a motion\'s sound on a film\'s cues becomes a WAV file, with its recordings, the same as renderSound draws', async () => {
+  const {encodeWav} = await import('../packages/runtime/sound.js');
+  const {writeMotionSound, soundSeconds} = await import('../packages/runtime/sound-file.js');
+  const {mkdtempSync, mkdirSync, writeFileSync, readFileSync} = await import('node:fs');
+  const {join} = await import('node:path');
+  const {tmpdir} = await import('node:os');
+  const back = decodeWav(encodeWav(Float32Array.from([0, 0.5, -0.5, 1, -1]), 22050));
+  assert.equal(back.rate, 22050);
+  assert.deepEqual([...back.data].map((v) => Math.round(v * 100) / 100), [0, 0.5, -0.5, 1, -1]);
+  const dir = mkdtempSync(join(tmpdir(), 'motion-sound-'));
+  mkdirSync(join(dir, 'react/sounds'), {recursive: true});
+  const bell = encodeWav(Float32Array.from({length: 4000}, (_, i) => Math.sin(i / 3) * Math.exp(-i / 800)), 8000);
+  writeFileSync(join(dir, 'react/sounds/bell.wav'), bell);
+  const sound = {kit: ['kick'], roles: {land: {voice: 'sample', src: 'sounds/bell.wav'}, move: {voice: 'synth', osc: [{wave: 'saw'}], len: 0.2}}};
+  writeFileSync(join(dir, 'react/sound.json'), JSON.stringify(sound));
+  const cues = [{at: 0.2, role: 'land'}, {at: 0.8, role: 'move', pitch: 7}];
+  assert.equal(soundSeconds(cues), 2.8);
+  const out = join(dir, 'out/film.wav'), wav = writeMotionSound({motion: dir, cues, rate: 8000, out});
+  assert.deepEqual([...readFileSync(out)], [...wav]);
+  const want = renderSound({seconds: 2.8, cues, sound, samples: {'sounds/bell.wav': bell}, rate: 8000}), got = decodeWav(wav).data;
+  assert.equal(got.length, want.length);
+  assert.ok(got.every((v, i) => Math.abs(v - want[i]) < 1 / 16384), 'the file holds what renderSound draws, to 16 bits');
+  assert.throws(() => writeMotionSound({motion: join(dir, 'react'), cues}), /no react\/sound\.json/);
+});

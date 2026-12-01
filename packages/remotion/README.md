@@ -147,3 +147,20 @@ export const Film = () => (
 ```
 
 Do not nest a second `<MotionProvider>` inside a `<Sequence>` for this: it would count the film's time from that sequence's start.
+
+## The motion's own sound
+
+A motion with a `react/sound.json` sounds its own way: a voice for each thing that happens (`land`, `move`, `draw`, `count`, `cut`, `out`), its recordings in `react/sounds/`, and a bed. Write your film's cues in seconds, the way a reel's `cues` are, and `@motionhub/runtime` draws them into a WAV file for `public/`:
+
+```sh
+npx motionhub-sound motions/@motionhub/neon-sign --cues cues.json --out public/motion-sound.wav
+```
+
+```tsx
+import {Html5Audio, staticFile} from 'remotion';
+
+<Html5Audio src={staticFile('motion-sound.wav')} />
+```
+
+`cues.json` is `[{"at": 1.2, "role": "land", "pitch": 4}, …]`, or `{"seconds": 20, "cues": […]}`. `pitch` (semitones) and `gain` (0 to 2) are optional. The file holds the samples the motion's reel player draws on the same cues. From code, `writeMotionSound({motion, cues, out})` in `@motionhub/runtime/sound-file` does the same.
+

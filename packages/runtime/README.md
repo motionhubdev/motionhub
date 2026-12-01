@@ -110,3 +110,13 @@ A value outside these is drawn at the nearest limit (`SYNTH`). A cue's `pitch` m
 
 `sample` plays a recording the motion brings in `react/sounds/`: `{"voice": "sample", "src": "sounds/bell.wav", "start": 0, "len": 1.2, "fade": 0.05, "follow": false}`. It takes 16-bit integer PCM WAV only, which `decodeWav(bytes)` turns into the same numbers in every engine. A cue's `pitch` plays it faster or slower, as a sampler does, and with `follow` it loops to the cue's `dur`. `renderSound` is given the recordings as `samples`, by `src`: a WAV file's bytes or `{rate, data}`. A `sample` whose recording is not given throws.
 
+### A film's sound as a file
+
+`encodeWav(samples, rate)` turns what `renderSound` draws into a 16-bit WAV file's bytes. For an engine that plays a film's audio from a file, `@motionhub/runtime/sound-file` (Node) reads a motion's `react/sound.json` and `react/sounds/` and writes the film's cues as one: `writeMotionSound({motion: 'motions/@motionhub/neon-sign', cues, out: 'public/motion-sound.wav'})`, at 48 kHz unless `rate` says otherwise, and to the last cue and two seconds more unless `seconds` says. The same from a shell:
+
+```sh
+npx motionhub-sound <motion dir> --cues cues.json --out sound.wav [--seconds 20] [--rate 48000]
+```
+
+where `cues.json` is the film's cues, or `{"seconds", "cues"}`.
+
