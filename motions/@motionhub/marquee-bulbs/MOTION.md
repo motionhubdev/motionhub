@@ -39,6 +39,10 @@ Not Stage Light (no spotlight and no condensed type in shadow: here the words ar
 - **Photosensitivity:** nothing flashes. No bulb blinks on and off faster than three times a second, and the whole frame is never switched on and off at once except in the slow 0.6 s lights-down. Do not strobe the chase or flash words on the beat.
 - Hold a lit word at least 1.2 s.
 
+## Sound
+
+Showbiz at 120 bpm in D major: kick, claps on two and four, a walking bass, an arpeggio and a shaker. As a sweep passes, each letter's bulbs pop on with a round pitched pop, climbing the scale, so a word plays a run; the frame's chase is a high ratchet shimmer. A word or figure that lands gets a brassy major chord, a count ticks up on a marimba, the lights go down with a thud, and the close rings with a chime and a cymbal wash. Sound never flashes the picture: every cue follows what the bulbs already do.
+
 ## Composition
 
 The sign is the frame's subject: a panel about 1640 by 620 px a little above the middle, or two smaller signs side by side for a comparison. A painted plate sits above a word or under a figure; an arrow comes in from outside the sign. Keep 120 px of dark street around the sign and the pavement visible at the foot.

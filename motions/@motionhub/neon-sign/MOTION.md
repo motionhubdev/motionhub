@@ -34,7 +34,10 @@ Not Stage Light (a stage with one moving spotlight, condensed figures: here the 
 - **Switching**: one click and the wall drops to near black at once; it stays dark for 0.2 s; then the next sign's tubes start their stutter as the wall's light returns over 0.4 s. Use it between scenes, never inside one.
 - **Going dark**: at the close, lines go out one by one with one last stutter, until one is left lit.
 - **Photosensitivity**: each tube stutters at most twice, each sign's parts light in turn rather than together, and the hum is slow and shallow, so the frame never flashes more than three times a second and never as a whole. Keep it that way: no strobing signs, no fast blinking arrows.
-- Sound: a soft electric tick as a tube catches, a low transformer swell under a lit sign, a heavy switch click between scenes.
+
+## Sound
+
+A slow night-city groove (84 bpm in G minor: kick, bass, a low pad and a shaker) sits under the tubes. Each tube that strikes gives an electric buzz with a spark on top, pitched by its letter, so a word lights as a short minor phrase; its stutter is the same buzz flickering. A lit sign hums low; a figure rings brighter as its digits catch; the wall switch is a heavy clack and a thud; lines going dark flicker out downwards. Keep the pad under the tubes, never over them.
 
 ## Composition
 

@@ -38,6 +38,10 @@ Not Evidence Board (no felt, no case file, no red string between items), not Wat
 - **The close**: one print comes towards the viewer until it fills the height of the frame, and the last words are written on its edge.
 - Nothing fades in on its own except the faint flush of developing; nothing bounces.
 
+## Sound
+
+Light and outdoors (100 bpm in G major: a soft kick, plucked guitar-like notes, a marimba arpeggio and a shaker). Pulling the string is an airy swish with a ratchet of pegs, and a high woody tick for each peg that passes; a print stops with a wooden clip. Its swing rings soft marimba notes at each turn, a short phrase that climbs from print to print; developing is a rising swell with a faint chime, and the caption is a pen scratch. A shutter click marks a turn of the page and the red ring.
+
 ## Composition
 
 The string runs across the top third, sagging to about 90 px lower at the middle. The middle print sits at the centre; neighbours are about 540 px apart and run off the frame's edges. Tags hang under prints. A title sits on the left with one print hanging on a short string to its right. Keep the lower third quiet: the wall is the breathing room.
