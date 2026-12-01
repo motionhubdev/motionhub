@@ -14,9 +14,7 @@
         "@motionhub/night-diagram",
         "@motionhub/earth-block",
         "@motionhub/plumb-line",
-        "@motionhub/drafting-table",
-        "@motionhub/tape-wall",
-        "@motionhub/snapshot-line"
+        "@motionhub/drafting-table"
       ]
     },
     {
@@ -27,9 +25,7 @@
         "@motionhub/stage-light",
         "@motionhub/field-atlas",
         "@motionhub/lab-notebook",
-        "@motionhub/red-pencil",
-        "@motionhub/letterpress-stats",
-        "@motionhub/receipt-roll"
+        "@motionhub/red-pencil"
       ]
     },
     {
@@ -40,8 +36,7 @@
         "@motionhub/watercolor-tale",
         "@motionhub/ink-scroll",
         "@motionhub/depth-stage",
-        "@motionhub/field-atlas",
-        "@motionhub/snapshot-line"
+        "@motionhub/field-atlas"
       ]
     },
     {
@@ -51,8 +46,7 @@
       "motions": [
         "@motionhub/screen-desk",
         "@motionhub/pixel-quest",
-        "@camilaon/origami",
-        "@motionhub/index-cards"
+        "@camilaon/origami"
       ]
     },
     {
@@ -62,9 +56,7 @@
       "motions": [
         "@motionhub/red-pencil",
         "@motionhub/evidence-board",
-        "@camilaon/idea-map",
-        "@motionhub/light-table",
-        "@motionhub/typewriter-notes"
+        "@camilaon/idea-map"
       ]
     },
     {
