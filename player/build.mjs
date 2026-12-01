@@ -13,7 +13,7 @@ import {build} from 'esbuild';
 import {resolveTokens, tokenVariables} from '../packages/runtime/tokens.js';
 import {listMotions} from '../tools/check.mjs';
 import {CACHE as KEPT, DIST, HERE, ROOT} from './paths.mjs';
-import {AXES, ENTRY, familiesOf, googleUrl, latinBlocks, reelPlugin} from './reel-plugin.mjs';
+import {AXES, ENTRY, familiesOf, googleUrl, latinBlocks, reelPlugin, samplesIn} from './reel-plugin.mjs';
 
 const OUT = join(DIST, 'play');
 // fonts are fetched once per face and kept here between builds
@@ -172,6 +172,7 @@ async function player(id, {core, three}) {
     ...common([reelPlugin({
       reel: {path: join(dir, 'react/reel.tsx')},
       sound: existsSync(join(dir, 'react/sound.json')) ? readFileSync(join(dir, 'react/sound.json'), 'utf8') : null,
+      samples: existsSync(join(dir, 'react/sounds')) ? samplesIn(readdirSync(join(dir, 'react/sounds')).map((n) => [`react/sounds/${n}`, readFileSync(join(dir, 'react/sounds', n))])) : {},
       tokens, heavy: () => { heavy = true; },
     })]),
     stdin: {contents: ENTRY, resolveDir: dir, loader: 'js'},

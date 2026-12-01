@@ -92,7 +92,8 @@ async function render(browser, base, id, file) {
     const frames = Math.round(reel.seconds * FPS);
     const args = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-'];
     if (reel.sound) {
-      const samples = renderSound({seconds: reel.seconds, cues: reel.cues, sound: reel.sound, rate: RATE});
+      const recordings = Object.fromEntries(Object.entries(reel.samples ?? {}).map(([src, b]) => [src, new Uint8Array(Buffer.from(b, 'base64'))]));
+      const samples = renderSound({seconds: reel.seconds, cues: reel.cues, sound: reel.sound, samples: recordings, rate: RATE});
       writeFileSync(join(work, 'sound.f32'), Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength));
       args.push('-f', 'f32le', '-ar', String(RATE), '-ac', '1', '-i', join(work, 'sound.f32'), '-c:a', 'aac', '-b:a', '128k');
     }

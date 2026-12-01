@@ -20,7 +20,7 @@ import {renderSound} from '../packages/runtime/sound.js';
 const Footage = ({style}) => <div style={{width: '100%', height: '100%', background: 'radial-gradient(120% 90% at 50% 35%, #5b6068, #2a2d33 60%, #17191d)', ...style}} />;
 
 // the motion's, from mount()
-let Reel, reel, cues, sound, tokens, audible, W, H, LENGTH, wait;
+let Reel, reel, cues, sound, samples, tokens, audible, W, H, LENGTH, wait;
 const params = new URLSearchParams(location.search);
 const asked = params.get('autoplay') === '1';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,9 +62,9 @@ function Player() {
     const a = audio.current;
     if (!a.ctx) {
       a.ctx = new AudioContext();
-      const samples = renderSound({seconds: LENGTH, cues, sound, rate: a.ctx.sampleRate});
-      a.buffer = a.ctx.createBuffer(1, samples.length, a.ctx.sampleRate);
-      a.buffer.copyToChannel(samples, 0);
+      const drawn = renderSound({seconds: LENGTH, cues, sound, samples: fromBase64(samples), rate: a.ctx.sampleRate});
+      a.buffer = a.ctx.createBuffer(1, drawn.length, a.ctx.sampleRate);
+      a.buffer.copyToChannel(drawn, 0);
     }
     // a browser that will not start sound without a gesture in this frame leaves it suspended: say so, and wait for a tap
     a.ctx.resume().then(() => { if (a.ctx.state !== 'running') { setMuted(true); setBlocked(true); } }, () => { setMuted(true); setBlocked(true); });
@@ -183,7 +183,7 @@ function Still() {
   const drawn = useRef(null);
   useEffect(() => {
     // seek(t) resolves once the frame at t is painted; what the renderer needs to know of the reel rides along
-    window.__motionhub = {seconds: LENGTH, width: W, height: H, cues, sound: audible ? sound : null,
+    window.__motionhub = {seconds: LENGTH, width: W, height: H, cues, sound: audible ? sound : null, samples: audible ? samples : {},
       seek: (t) => new Promise((done) => { drawn.current = done; setAt((a) => ({t, n: a.n + 1})); })};
   }, []);
   useEffect(() => {
@@ -200,12 +200,16 @@ function Still() {
   );
 }
 
-/** Plays a motion's reel: its module (react/reel.tsx: the component, `reel`, `cues`), its sound (react/sound.json, or null) and its tokens */
-function mount({module, sound: s, tokens: t}) {
+/** A motion's recordings as its script carries them, base64 by path, as bytes */
+const fromBase64 = (map) => Object.fromEntries(Object.entries(map ?? {}).map(([src, b]) => [src, Uint8Array.from(atob(b), (c) => c.charCodeAt(0))]));
+
+/** Plays a motion's reel: its module (react/reel.tsx: the component, `reel`, `cues`), its sound (react/sound.json, or null), its recordings (base64, by path) and its tokens */
+function mount({module, sound: s, samples: r = {}, tokens: t}) {
   Reel = module.default;
   reel = module.reel;
   cues = Array.isArray(module.cues) ? module.cues : [];
   sound = s;
+  samples = r;
   tokens = t;
   // a reel sounds when its motion has a sound and it says when things happen
   audible = !!sound && cues.length > 0;

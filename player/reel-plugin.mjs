@@ -4,8 +4,9 @@
 //
 // A reel's script holds the motion's code alone. React, @motionhub/runtime and three.js come from the shared scripts
 // every reel's page loads first (/play/_shared/), each found on globalThis.__motionhubPlayer; three.js's addons are the
-// motion's own and bundled into its script; any other bare import is refused. Its sound (react/sound.json) and tokens
-// (tokens.json, resolved) are modules of their own, and the script ends by mounting the reel in the player.
+// motion's own and bundled into its script; any other bare import is refused. Its sound (react/sound.json), its recordings
+// (react/sounds/*.wav, in base64, since a reel's page fetches nothing) and its tokens (tokens.json, resolved) are modules of
+// their own, and the script ends by mounting the reel in the player.
 
 /** The modules a motion's script takes from the shared scripts, and the expression each is found at there. */
 export const FROM_CORE = {'react': 'v1.modules["react"]', 'react/jsx-runtime': 'v1.modules["react/jsx-runtime"]', '@motionhub/runtime': 'v1.modules["@motionhub/runtime"]', 'three': 'three'};
@@ -13,15 +14,27 @@ export const FROM_CORE = {'react': 'v1.modules["react"]', 'react/jsx-runtime': '
 /** three.js's addons, which a reel may import and bundles itself. */
 export const ADDON = /^three\/(examples\/jsm|addons)\//;
 
-/** The entry of every reel's script: its reel, sound and tokens, mounted in the player. */
-export const ENTRY = "import * as module from 'motionhub:reel';\nimport sound from 'motionhub:sound';\nimport tokens from 'motionhub:tokens';\nglobalThis.__motionhubPlayer.v1.mount({module, sound, tokens});";
+/** The entry of every reel's script: its reel, sound, recordings and tokens, mounted in the player. */
+export const ENTRY = "import * as module from 'motionhub:reel';\nimport sound from 'motionhub:sound';\nimport samples from 'motionhub:samples';\nimport tokens from 'motionhub:tokens';\nglobalThis.__motionhubPlayer.v1.mount({module, sound, samples, tokens});";
+
+/** A motion's recordings among its files ([path, bytes] pairs, paths from the motion's root), by the path its sound.json names them: {"sounds/bell.wav": bytes} */
+export const samplesIn = (files) => Object.fromEntries([...files].filter(([path]) => /^react\/sounds\/[A-Za-z0-9._-]+\.wav$/.test(path)).map(([path, bytes]) => [path.slice(6), bytes]));
+
+/** Bytes as base64, with no Node: btoa over chunks */
+export function base64(bytes) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  return btoa(s);
+}
 
 /**
  * The esbuild plugin that makes a reel's script: `reel` is what motionhub:reel resolves to (react/reel.tsx, however the
- * caller finds its files), `sound` the text of react/sound.json or null, `tokens` the resolved tokens, and `heavy` is
- * called when the reel imports three.js, so its page loads three.js and a weak device waits for a tap.
+ * caller finds its files), `sound` the text of react/sound.json or null, `samples` its recordings ({"sounds/bell.wav": bytes},
+ * samplesIn), `tokens` the resolved tokens, and `heavy` is called when the reel imports three.js, so its page loads three.js
+ * and a weak device waits for a tap.
  */
-export function reelPlugin({reel, sound, tokens, heavy = () => {}}) {
+export function reelPlugin({reel, sound, samples = {}, tokens, heavy = () => {}}) {
   return {name: 'motionhub', setup(b) {
     // the motion's script holds the motion's code alone: what the core offers it takes from there
     b.onResolve({filter: /^(react|react-dom|three|@motionhub\/runtime)(\/.*)?$/}, (args) => {
@@ -35,9 +48,11 @@ export function reelPlugin({reel, sound, tokens, heavy = () => {}}) {
     });
     b.onLoad({filter: /.*/, namespace: 'core'}, ({path}) => ({contents: `module.exports = globalThis.__motionhubPlayer.${FROM_CORE[path]};`, loader: 'js'}));
     b.onResolve({filter: /^motionhub:reel$/}, () => reel);
-    b.onResolve({filter: /^motionhub:(tokens|sound)$/}, (args) => ({path: args.path.slice(10), namespace: 'motionhub'}));
-    // the motion's sound (react/sound.json), or none
-    b.onLoad({filter: /.*/, namespace: 'motionhub'}, ({path}) => ({contents: `export default ${path === 'sound' ? (sound ?? 'null') : JSON.stringify(tokens)};`, loader: 'js'}));
+    b.onResolve({filter: /^motionhub:(tokens|sound|samples)$/}, (args) => ({path: args.path.slice(10), namespace: 'motionhub'}));
+    // the motion's sound (react/sound.json) or none, its recordings in base64, and its tokens
+    b.onLoad({filter: /.*/, namespace: 'motionhub'}, ({path}) => ({loader: 'js', contents: `export default ${path === 'sound' ? (sound ?? 'null')
+      : path === 'samples' ? JSON.stringify(Object.fromEntries(Object.entries(samples).map(([src, bytes]) => [src, typeof bytes === 'string' ? bytes : base64(bytes)])))
+      : JSON.stringify(tokens)};`}));
   }};
 }
 
