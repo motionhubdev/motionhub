@@ -41,3 +41,14 @@ In a composition, a state object your timeline tweens, and one mount that draws 
 - `Motion.mount(el, draw, {width, height, fps, offset})` draws `draw(t)` into `el` in that motion; the components read `t` as their `useTime()`, and `offset + t` (the composition's start in the film) as their `useCompositionTime()`. Mount one per composition, or one per element when a frame holds two motions. It marks `el` with `data-motion="<id>"`, so your own HTML inside it takes that motion's custom properties too. A component that plays video (`<Video>`) is not supported here: use HyperFrames' own `<video>`.
 - `Motion.box(x, y, w, h, child)` places a component in a box of that size; `Motion.h` is React's `createElement`.
 - `Motion.tokens` are the resolved tokens; `Motion.seconds(name)` and `Motion.ease(name)` a duration and an easing for GSAP, when the motion has `duration` and `easing` tokens. `motion.css` has them all as `--color-*`, `--font-*`, `--duration-*`, `--easing-*` and `--caption-*`, on `[data-motion="<id>"]` for each motion, and on `:root` too when there is one.
+
+## The motion's own sound
+
+A motion with a `react/sound.json` sounds its own way: a voice for each thing that happens (`land`, `move`, `draw`, `count`, `cut`, `out`), its recordings in `react/sounds/`, and a bed. Write the cues of your timeline in seconds (`[{"at": 1.2, "role": "land", "pitch": 4}, …]`, or `{"seconds": 20, "cues": […]}`; `pitch` and `gain` are optional), and draw them into a WAV file with `@motionhub/runtime`, which this package installs:
+
+```sh
+npx motionhub-sound motions/@motionhub/neon-sign --cues cues.json --out assets/motion/sound.wav
+```
+
+Then place `assets/motion/sound.wav` in the composition as you place any audio file in HyperFrames (its documentation shows the `<audio>` clip and its timing attributes), starting where your cues' time 0 is. The file holds the samples the motion's reel player draws on the same cues.
+

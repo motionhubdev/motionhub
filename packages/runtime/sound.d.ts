@@ -36,3 +36,5 @@ export declare const KIT: string[];
 /** The sound of `seconds` with `cues` in `sound`, as mono samples at `rate` (44100): the same input gives the same samples. `samples`: the recordings a `sample` voice names, by its `src`, as a WAV file's bytes or decoded */
 export declare function renderSound(options: {seconds: number; cues?: Cue[]; sound: Sound; rate?: number; samples?: Record<string, Uint8Array | ArrayBuffer | Clip>}): Float32Array;
 export declare function soundIssues(sound: unknown): string[];
+/** Mono samples from -1 to 1 as a 16-bit PCM WAV file's bytes at `rate` (44100) */
+export declare function encodeWav(samples: Float32Array, rate?: number): Uint8Array;

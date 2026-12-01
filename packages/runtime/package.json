@@ -1,6 +1,6 @@
 {
   "name": "@motionhub/runtime",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "What a motion's React components draw with (time, frame, tokens, seeded randomness, video, caption), and a film of scenes and sounds, in any engine that provides it.",
   "license": "MIT",
   "repository": {
@@ -18,14 +18,21 @@
       "default": "./index.js"
     },
     "./package.json": "./package.json",
-    "./sound": "./sound.js"
+    "./sound": "./sound.js",
+    "./sound-file": {
+      "types": "./sound-file.d.ts",
+      "default": "./sound-file.js"
+    }
   },
   "files": [
     "index.js",
     "tokens.js",
     "sound.js",
+    "sound-file.js",
+    "bin/motionhub-sound.js",
     "index.d.ts",
     "sound.d.ts",
+    "sound-file.d.ts",
     "README.md"
   ],
   "scripts": {
@@ -37,5 +44,8 @@
   },
   "peerDependencies": {
     "react": ">=18"
+  },
+  "bin": {
+    "motionhub-sound": "bin/motionhub-sound.js"
   }
 }
