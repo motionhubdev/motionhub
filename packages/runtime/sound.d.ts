@@ -1,6 +1,9 @@
 export type Role = 'land' | 'move' | 'draw' | 'count' | 'cut' | 'out';
-/** One thing that happens in the picture: when (seconds), what kind, and for how long (a move or a stroke) */
-export type Cue = {at: number; role: Role; dur?: number};
+/**
+ * One thing that happens in the picture: when (seconds), what kind, and for how long (a move or a stroke); `pitch` moves its
+ * role's sound that many semitones (−24 to 24), so repeated cues can make a tune, and `gain` (0 to 2) makes it louder or softer
+ */
+export type Cue = {at: number; role: Role; dur?: number; pitch?: number; gain?: number};
 /** A voice and its settings: `{voice: 'click', lo: 1500, hi: 5000, len: 0.03, gain: 0.7}`; several layer into one sound */
 export type Voice = {voice: string; gain?: number; [setting: string]: unknown};
 /** A motion's react/sound.json */
