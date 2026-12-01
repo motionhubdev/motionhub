@@ -2,8 +2,8 @@
 // and a cue lands where it says.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {SOUND_KIT, SOUND_ROLES, SOUND_VOICES} from '../tools/check.mjs';
-import {KIT, ROLES, VOICES, decodeWav, renderSound, soundIssues} from '../packages/runtime/sound.js';
+import {SOUND_KIT, SOUND_ROLES, SOUND_SYNTH, SOUND_VOICES} from '../tools/check.mjs';
+import {KIT, ROLES, SYNTH, VOICES, decodeWav, renderSound, soundIssues} from '../packages/runtime/sound.js';
 
 const SOUND = {bpm: 90, root: 147, kit: ['kick', 'hat'], roles: {land: {voice: 'click', lo: 1500, hi: 5000, len: 0.03}, move: {voice: 'swish'}, count: [{voice: 'tone', freq: 440}, {voice: 'thump', gain: 0.4}]}};
 
@@ -11,6 +11,7 @@ test('the checker knows the roles, voices and instruments the synthesiser draws'
   assert.deepEqual(SOUND_ROLES, ROLES);
   assert.deepEqual(SOUND_VOICES, VOICES);
   assert.deepEqual(SOUND_KIT, KIT);
+  assert.deepEqual(SOUND_SYNTH, SYNTH);
   assert.deepEqual(soundIssues(SOUND), []);
   assert.match(soundIssues({roles: {land: {voice: 'violin'}}}).join(), /violin/);
 });
