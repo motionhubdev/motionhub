@@ -57,7 +57,7 @@ const REEL_SECONDS = 30;
 export const PURPOSES = ['title', 'open', 'close', 'data', 'compare', 'steps', 'term', 'link', 'quote', 'mark', 'transition', 'ground'];
 // a motion's sound (react/sound.json): the names @motionhub/runtime/sound draws (tests/sound.test.mjs holds the two together)
 export const SOUND_ROLES = ['land', 'move', 'draw', 'count', 'cut', 'out'];
-export const SOUND_VOICES = ['click', 'thump', 'tone', 'pluck', 'swish', 'scratch', 'chime', 'marimba', 'square', 'squares', 'swell', 'keys', 'noise', 'buzz', 'ratchet', 'pop'];
+export const SOUND_VOICES = ['click', 'thump', 'tone', 'pluck', 'swish', 'scratch', 'chime', 'marimba', 'square', 'squares', 'swell', 'keys', 'noise', 'buzz', 'ratchet', 'pop', 'synth', 'sample'];
 export const SOUND_KIT = ['kick', 'hat', 'rim', 'bass', 'arp', 'pluck', 'chip', 'pad', 'room', 'clap', 'shaker'];
 const FONT_BYTES = 300 * 1024;
 const TEXT_LICENSES = new Set(['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0']);

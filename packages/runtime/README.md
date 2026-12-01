@@ -80,6 +80,33 @@ check it scene by scene without running it:
 
 ## Sound
 
-`@motionhub/runtime/sound` synthesises a motion's sound, with no React and no audio API: `renderSound({seconds, cues, sound, rate})` returns mono samples from the motion's `react/sound.json` (a bed at a tempo, and a voice for each role: `land`, `move`, `draw`, `count`, `cut`, `out`) and a list of cues (`[{at, role, dur, pitch, gain}]`, a reel's `export const cues`). A cue's `pitch` moves its role's sound that many semitones (−24 to 24), so a run of the same cue can make a tune, and its `gain` (0 to 2) accents it or holds it back; both are optional. The voices are `click`, `thump`, `tone`, `pluck`, `swish`, `scratch`, `chime`, `marimba`, `square`, `squares`, `swell`, `keys`, `noise`, `buzz` (a hum, which can flicker), `ratchet` (a run of mechanical clicks) and `pop` (a round pitched pop); a bed's kit draws from `kick`, `hat`, `rim`, `bass`, `arp`, `pluck`, `chip`, `pad`, `room`, `clap` and `shaker`. The same input gives the same samples, so a player plays them and a renderer can write them to a WAV for Remotion's `<Audio>` or a HyperFrames track.
+`@motionhub/runtime/sound` synthesises a motion's sound, with no React and no audio API: `renderSound({seconds, cues, sound, rate})` returns mono samples from the motion's `react/sound.json` (a bed at a tempo, and a voice for each role: `land`, `move`, `draw`, `count`, `cut`, `out`) and a list of cues (`[{at, role, dur, pitch, gain}]`, a reel's `export const cues`). A cue's `pitch` moves its role's sound that many semitones (−24 to 24), so a run of the same cue can make a tune, and its `gain` (0 to 2) accents it or holds it back; both are optional. The voices are `click`, `thump`, `tone`, `pluck`, `swish`, `scratch`, `chime`, `marimba`, `square`, `squares`, `swell`, `keys`, `noise`, `buzz` (a hum, which can flicker), `ratchet` (a run of mechanical clicks), `pop` (a round pitched pop), `synth` and `sample`; a bed's kit draws from `kick`, `hat`, `rim`, `bass`, `arp`, `pluck`, `chip`, `pad`, `room`, `clap` and `shaker`. The same input gives the same samples, so a player plays them and a renderer can write them to a WAV for Remotion's `<Audio>` or a HyperFrames track.
 
 An engine binding passes `<MotionRuntimeProvider value>` an object with `useTime` and `useCompositionTime` (hooks returning seconds), `fps`, `width`, `height`, `tokens` (resolved), if it plays video `Video`, if it wants a `<Film>`'s structure, `onFilm(outline)`, and, if it speaks the film's lines, `voice`.
+
+### Any sound: `synth` and `sample`
+
+`synth` draws a sound from its parts, so a motion needs no new voice in the runtime for a sound of its own:
+
+```json
+{"voice": "synth", "freq": 220, "len": 0.4, "drive": 0.3,
+ "osc": [{"wave": "saw"}, {"wave": "sine", "ratio": 2, "gain": 0.3}, {"wave": "noise", "gain": 0.2}],
+ "pitch": {"from": 1.8, "time": 0.04},
+ "amp": {"attack": 0.002, "decay": 0.12, "sustain": 0.3, "release": 0.2},
+ "filter": {"type": "low", "freq": 3000, "q": 0.8, "to": 500, "time": 0.15},
+ "lfo": {"target": "amp", "rate": 8, "depth": 0.4}}
+```
+
+| Part | Settings | Within |
+| --- | --- | --- |
+| `osc` | up to four of `{wave, freq or ratio, detune, gain}`; `wave` is `sine`, `triangle`, `saw`, `square` or `noise` | 20 to 12000 Hz; `detune` ±100 cents |
+| `pitch` | starts `from` times the note and falls to it in `time` seconds | 0.25 to 4 times; at most 1 s |
+| `amp` | `attack`, `decay`, `sustain` (a level), `release` | each at most 2 s |
+| `filter` | `type` `low`, `high` or `band`; `freq`, `q`; sweeps to `to` in `time` seconds | 20 to 16000 Hz; `q` 0.3 to 12 |
+| `lfo` | wobbles `target` `amp`, `pitch` or `filter` at `rate` Hz by `depth` (0 to 1), `wave` `sine`, `triangle` or `square` | 0.1 to 30 Hz |
+| `drive`, `len` | saturation 0 to 1; seconds the note is held, unless a cue's `dur` says | at most 4 s |
+
+A value outside these is drawn at the nearest limit (`SYNTH`). A cue's `pitch` moves `freq`, the oscillators and the filter together.
+
+`sample` plays a recording the motion brings in `react/sounds/`: `{"voice": "sample", "src": "sounds/bell.wav", "start": 0, "len": 1.2, "fade": 0.05, "follow": false}`. It takes 16-bit integer PCM WAV only, which `decodeWav(bytes)` turns into the same numbers in every engine. A cue's `pitch` plays it faster or slower, as a sampler does, and with `follow` it loops to the cue's `dur`. `renderSound` is given the recordings as `samples`, by `src`: a WAV file's bytes or `{rate, data}`. A `sample` whose recording is not given throws.
+
