@@ -60,6 +60,10 @@ export const SOUND_ROLES = ['land', 'move', 'draw', 'count', 'cut', 'out'];
 export const SOUND_VOICES = ['click', 'thump', 'tone', 'pluck', 'swish', 'scratch', 'chime', 'marimba', 'square', 'squares', 'swell', 'keys', 'noise', 'buzz', 'ratchet', 'pop', 'synth', 'sample'];
 export const SOUND_KIT = ['kick', 'hat', 'rim', 'bass', 'arp', 'pluck', 'chip', 'pad', 'room', 'clap', 'shaker'];
 const FONT_BYTES = 300 * 1024;
+/** The limits a synth voice is drawn within (@motionhub/runtime/sound's SYNTH; tests/sound.test.mjs holds the two together) */
+export const SOUND_SYNTH = {oscillators: 4, seconds: 4, envelope: 2, freq: [20, 12000], cutoff: [20, 16000], q: [0.3, 12], ratio: [0.25, 4], lfo: [0.1, 30]};
+/** A motion's recordings (react/sounds/): 16-bit PCM WAV, each and all together at most this */
+export const SOUND_SAMPLES = {bytes: 120 * 1024, seconds: 2, total: 300 * 1024, files: 12};
 const TEXT_LICENSES = new Set(['CC-BY-4.0', 'CC-BY-SA-4.0', 'CC0-1.0']);
 const CODE_LICENSES = new Set(['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', '0BSD']);
 const MOTION_BYTES = 1024 * 1024;
@@ -718,6 +722,56 @@ function checkPlace(dir, manifest, add, accounts, inCatalogue) {
   if (typeof manifest?.slug === 'string' && motionId(manifest) !== at) add('format.place', 'motion.json', `motions/${at}/ holds the motion ${motionId(manifest)}: in a project, motions/@<scope>/ holds only copies taken from a hub, each at its id. Keep a motion of your own at motions/<name>/`);
 }
 
+const SYNTH_KEYS = {
+  top: ['voice', 'gain', 'freq', 'len', 'drive', 'osc', 'pitch', 'amp', 'filter', 'lfo'], osc: ['wave', 'freq', 'ratio', 'detune', 'gain'],
+  pitch: ['from', 'time'], amp: ['attack', 'decay', 'sustain', 'release'], filter: ['type', 'freq', 'q', 'to', 'time'], lfo: ['target', 'rate', 'depth', 'wave'],
+};
+/** What a synth voice says that it may not (@motionhub/runtime/sound draws a value outside its range at the nearest limit; the hub refuses it) */
+export function synthProblems(l) {
+  const out = [], L = SOUND_SYNTH;
+  const range = (v, [lo, hi], name, unit = '') => { if (v !== undefined && !(Number.isFinite(v) && v >= lo && v <= hi)) out.push(`${name} is ${lo} to ${hi}${unit}`); };
+  const choice = (v, list, name) => { if (v !== undefined && !list.includes(v)) out.push(`${name} is one of ${list.join(', ')}`); };
+  const known = (o, keys, name) => { for (const k of Object.keys(o)) if (!keys.includes(k)) out.push(`${name} has no "${k}": ${keys.join(', ')}`); };
+  const group = (v, name) => { if (v === undefined) return null; if (!v || typeof v !== 'object' || Array.isArray(v)) { out.push(`${name} is an object`); return null; } return v; };
+  known(l, SYNTH_KEYS.top, 'a synth');
+  range(l.gain, [0, 2], 'gain'); range(l.freq, L.freq, 'freq', ' Hz'); range(l.len, [0.005, L.seconds], 'len', ' s'); range(l.drive, [0, 1], 'drive');
+  if (l.osc !== undefined) {
+    if (!Array.isArray(l.osc) || !l.osc.length || l.osc.length > L.oscillators) out.push(`osc is a list of 1 to ${L.oscillators} oscillators`);
+    else l.osc.forEach((o, i) => {
+      if (!group(o, `osc[${i}]`)) return;
+      known(o, SYNTH_KEYS.osc, `osc[${i}]`);
+      choice(o.wave, ['sine', 'triangle', 'saw', 'square', 'noise'], `osc[${i}].wave`);
+      range(o.freq, L.freq, `osc[${i}].freq`, ' Hz'); range(o.ratio, [0.125, 16], `osc[${i}].ratio`); range(o.detune, [-100, 100], `osc[${i}].detune`, ' cents'); range(o.gain, [0, 1], `osc[${i}].gain`);
+    });
+  }
+  const pitch = group(l.pitch, 'pitch');
+  if (pitch) { known(pitch, SYNTH_KEYS.pitch, 'pitch'); range(pitch.from, L.ratio, 'pitch.from', ' times the note'); range(pitch.time, [0.001, 1], 'pitch.time', ' s'); }
+  const amp = group(l.amp, 'amp');
+  if (amp) { known(amp, SYNTH_KEYS.amp, 'amp'); for (const k of ['attack', 'decay', 'release']) range(amp[k], [0, L.envelope], `amp.${k}`, ' s'); range(amp.sustain, [0, 1], 'amp.sustain'); }
+  const f = group(l.filter, 'filter');
+  if (f) { known(f, SYNTH_KEYS.filter, 'filter'); choice(f.type, ['low', 'high', 'band'], 'filter.type'); range(f.freq, L.cutoff, 'filter.freq', ' Hz'); range(f.to, L.cutoff, 'filter.to', ' Hz'); range(f.q, L.q, 'filter.q'); range(f.time, [0.001, L.seconds], 'filter.time', ' s'); }
+  const lfo = group(l.lfo, 'lfo');
+  if (lfo) { known(lfo, SYNTH_KEYS.lfo, 'lfo'); choice(lfo.target, ['amp', 'pitch', 'filter'], 'lfo.target'); choice(lfo.wave, ['sine', 'triangle', 'square'], 'lfo.wave'); range(lfo.rate, L.lfo, 'lfo.rate', ' Hz'); range(lfo.depth, [0, 1], 'lfo.depth'); }
+  return out;
+}
+
+/** A recording's format and length, or what is wrong with it: 16-bit integer PCM WAV, one or two channels, 8 to 96 kHz */
+export function wavInfo(buf) {
+  if (buf.length < 12 || buf.toString('latin1', 0, 4) !== 'RIFF' || buf.toString('latin1', 8, 12) !== 'WAVE') return 'not a WAV file';
+  let format, channels, rate, bits, bytes;
+  for (let at = 12; at + 8 <= buf.length;) {
+    const id = buf.toString('latin1', at, at + 4), size = buf.readUInt32LE(at + 4), body = at + 8;
+    if (id === 'fmt ' && body + 16 <= buf.length) {
+      format = buf.readUInt16LE(body); channels = buf.readUInt16LE(body + 2); rate = buf.readUInt32LE(body + 4); bits = buf.readUInt16LE(body + 14);
+      if (format === 0xfffe && size >= 26 && body + 26 <= buf.length) format = buf.readUInt16LE(body + 24);
+    } else if (id === 'data') bytes = Math.min(size, buf.length - body);
+    at = body + size + (size % 2);
+  }
+  if (format !== 1 || bits !== 16) return `a recording is 16-bit integer PCM WAV, not format ${format} at ${bits} bits`;
+  if (!(channels >= 1 && channels <= 2) || !(rate >= 8000 && rate <= 96000) || bytes === undefined) return 'a WAV file with one or two channels, a rate from 8 to 96 kHz, and data';
+  return {channels, rate, seconds: bytes / (2 * channels * rate)};
+}
+
 function checkHub(dir, manifest, {author, authorId, accounts, catalogue, was, shared}, add) {
   if (!singleAuthor(manifest)) add('hub.author', 'motion.json', 'a motion on motionhub has exactly one author; credit other contributions in CREDITS.md');
   const who = {author, authorId, accounts};
@@ -813,9 +867,38 @@ function checkHub(dir, manifest, {author, authorId, accounts, catalogue, was, sh
       for (const k of [].concat(sound.kit ?? [])) if (!SOUND_KIT.includes(k)) add('hub.sound', 'react/sound.json', `kit has no "${k}": ${SOUND_KIT.join(', ')}`);
       for (const [role, spec] of Object.entries(sound.roles ?? {})) {
         if (!SOUND_ROLES.includes(role)) add('hub.sound', 'react/sound.json', `roles has no "${role}": ${SOUND_ROLES.join(', ')}`);
-        for (const l of [].concat(spec)) if (!SOUND_VOICES.includes(l?.voice)) add('hub.sound', 'react/sound.json', `${role} has no voice "${l?.voice}": ${SOUND_VOICES.join(', ')}`);
+        for (const l of [].concat(spec)) {
+          if (!SOUND_VOICES.includes(l?.voice)) add('hub.sound', 'react/sound.json', `${role} has no voice "${l?.voice}": ${SOUND_VOICES.join(', ')}`);
+          else if (l.voice === 'synth') for (const p of synthProblems(l)) add('hub.sound', 'react/sound.json', `${role}'s synth: ${p}`);
+          else if (l.voice === 'sample') {
+            const ok = typeof l.src === 'string' && /^sounds\/[A-Za-z0-9._-]+\.wav$/.test(l.src);
+            if (!ok) add('hub.sound', 'react/sound.json', `${role}'s sample names its file as src, "sounds/<name>.wav"`);
+            else if (!existsSync(join(dir, 'react', l.src))) add('hub.sound', 'react/sound.json', `${role}'s sample ${l.src} is not in react/sounds/`);
+            for (const k of ['start', 'len', 'fade']) if (l[k] !== undefined && !(Number.isFinite(l[k]) && l[k] >= 0 && l[k] <= SOUND_SAMPLES.seconds)) add('hub.sound', 'react/sound.json', `${role}'s sample ${k} is seconds, 0 to ${SOUND_SAMPLES.seconds}`);
+            if (l.follow !== undefined && typeof l.follow !== 'boolean') add('hub.sound', 'react/sound.json', `${role}'s sample follow is true or false`);
+          }
+        }
       }
     }
+  }
+  // a motion's recordings: WAV a player decodes the same everywhere, small, and credited
+  const soundDir = join(dir, 'react/sounds');
+  if (existsSync(soundDir)) {
+    const credits = existsSync(join(dir, 'CREDITS.md')) ? readFileSync(join(dir, 'CREDITS.md'), 'utf8') : '';
+    const files = readdirSync(soundDir);
+    let total = 0;
+    if (files.length > SOUND_SAMPLES.files) add('hub.sound', 'react/sounds', `${files.length} recordings: a motion holds at most ${SOUND_SAMPLES.files}`);
+    for (const n of files) {
+      const at = `react/sounds/${n}`, buf = readFileSync(join(soundDir, n));
+      total += buf.length;
+      if (!/^[A-Za-z0-9._-]+\.wav$/.test(n)) { add('hub.sound', at, 'a recording is a .wav file'); continue; }
+      const wav = wavInfo(buf);
+      if (typeof wav === 'string') add('hub.sound', at, wav);
+      else if (wav.seconds > SOUND_SAMPLES.seconds) add('hub.sound', at, `${wav.seconds.toFixed(2)} s: a recording is at most ${SOUND_SAMPLES.seconds} s`);
+      if (buf.length > SOUND_SAMPLES.bytes) add('hub.sound', at, `${buf.length} bytes: a recording is at most ${SOUND_SAMPLES.bytes}`);
+      if (!credits.includes(n)) add('hub.sound', 'CREDITS.md', `CREDITS.md must name the recording ${n}, where it comes from and its licence`);
+    }
+    if (total > SOUND_SAMPLES.total) add('hub.sound', 'react/sounds', `${total} bytes of recordings: a motion holds at most ${SOUND_SAMPLES.total}`);
   }
   // each component says what it is for in a film, in the words the site and agents sort components by
   const parts = join(dir, 'react/parts');

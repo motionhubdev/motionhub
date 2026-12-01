@@ -399,6 +399,45 @@ test('a motion\'s sound names only roles, voices and instruments the synthesiser
   assert.ok(sound({roles: {jump: {voice: 'click'}}}).includes('hub.sound'));
 });
 
+test('a synth voice stays within the synthesiser\'s limits and names only its own settings', () => {
+  const issues = (voice) => checkMotion(motion({extra: {'react/sound.json': JSON.stringify({roles: {land: voice}})}})).filter((i) => i.code === 'hub.sound').map((i) => i.message);
+  const good = {voice: 'synth', freq: 220, len: 0.4, drive: 0.3, gain: 0.8, osc: [{wave: 'saw'}, {wave: 'sine', ratio: 2, gain: 0.3, detune: 7}, {wave: 'noise', gain: 0.2}],
+    pitch: {from: 1.8, time: 0.04}, amp: {attack: 0.002, decay: 0.12, sustain: 0.3, release: 0.2}, filter: {type: 'low', freq: 3000, q: 0.8, to: 500, time: 0.15}, lfo: {target: 'amp', rate: 8, depth: 0.4, wave: 'sine'}};
+  assert.deepEqual(issues(good), []);
+  assert.match(issues({...good, freq: 30000}).join(), /freq is 20 to 12000/);
+  assert.match(issues({...good, osc: [{}, {}, {}, {}, {}]}).join(), /osc is a list of 1 to 4/);
+  assert.match(issues({...good, osc: [{wave: 'violin'}]}).join(), /wave is one of/);
+  assert.match(issues({...good, len: 9}).join(), /len is 0.005 to 4/);
+  assert.match(issues({...good, filter: {type: 'notch'}}).join(), /filter.type/);
+  assert.match(issues({...good, lfo: {rate: 100}}).join(), /lfo.rate is 0.1 to 30/);
+  assert.match(issues({...good, amp: {sustain: 2}}).join(), /amp.sustain is 0 to 1/);
+  assert.match(issues({...good, reverb: 1}).join(), /no "reverb"/);
+});
+
+test('a motion\'s recordings are short 16-bit WAV files it names, credits and keeps small', () => {
+  const wav = (seconds, {bits = 16, rate = 8000} = {}) => {
+    const n = Math.round(seconds * rate), b = Buffer.alloc(44 + n * 2);
+    b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(bits, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+    return b;
+  };
+  const sound = JSON.stringify({roles: {land: {voice: 'sample', src: 'sounds/bell.wav', len: 0.5, follow: false}}});
+  const credits = 'bell.wav: recorded by the author, CC0-1.0\n';
+  const issues = (extra, c = credits, json = sound) => checkMotion(motion({credits: c, extra: {'react/sound.json': json, ...extra}})).filter((i) => i.code === 'hub.sound').map((i) => i.message);
+  assert.deepEqual(issues({'react/sounds/bell.wav': wav(0.5)}), []);
+  assert.match(issues({}).join(), /not in react\/sounds/);
+  assert.match(issues({'react/sounds/bell.wav': wav(0.5)}, 'No assets.\n').join(), /must name the recording bell.wav/);
+  assert.match(issues({'react/sounds/bell.wav': wav(3)}).join(), /at most 2 s/);
+  assert.match(issues({'react/sounds/bell.wav': wav(0.5, {bits: 24})}).join(), /16-bit integer PCM/);
+  assert.match(issues({'react/sounds/bell.wav': wav(0.5), 'react/sounds/bell.mp3': 'x'}).join(), /a recording is a .wav file/);
+  assert.match(issues({'react/sounds/bell.wav': wav(1.5, {rate: 44100})}).join(), /a recording is at most 122880/);
+  const many = Object.fromEntries(Array.from({length: 13}, (_, i) => [`react/sounds/s${i}.wav`, wav(0.1)]));
+  assert.match(issues({...many, 'react/sounds/bell.wav': wav(0.5)}).join(), /at most 12/);
+  const big = Object.fromEntries(Array.from({length: 4}, (_, i) => [`react/sounds/b${i}.wav`, wav(1.9, {rate: 22050}).subarray(0, 100 * 1024)]));
+  assert.match(issues({...big, 'react/sounds/bell.wav': wav(0.5)}, credits + 'b0.wav b1.wav b2.wav b3.wav\n').join(), /bytes of recordings: a motion holds at most 307200/);
+  assert.match(issues({'react/sounds/bell.wav': wav(0.5)}, credits, JSON.stringify({roles: {land: {voice: 'sample', src: '../../secret.wav'}}})).join(), /sounds\/<name>\.wav/);
+});
+
 // motion/0.5: a motion in one file (SPEC.md §11)
 const SECTIONS = '# A look\n\n## Essence\nE.\n\n## Colour\nC.\n\n## Type\nT.\n\n## Motion\nM.\n\n## Avoid\nA.\n';
 const FRONT = 'spec: motion/0.5\nname: A look\ntokens:\n  color:\n    ground: "#FFFFFF"\n    ink: "#000000"\n    title: "{color.ink}"\n  font:\n    sans: ["Inter", "sans-serif"]\n';

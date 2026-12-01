@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0
+
+- `check` and `publish` accept the voices `@motionhub/runtime` 0.10.0 adds to `react/sound.json`. A `synth` is refused when a setting is outside the runtime's limits or one it does not have. A `sample` must name a file in `react/sounds/`. That file must be a 16-bit PCM WAV of at most 2 s and 120 KB, at most 300 KB and 12 files together, and `CREDITS.md` must name it. Earlier versions refuse a motion that uses either voice.
+
 ## 0.14.0
 
 - `check` and `publish` accept the sounds `@motionhub/runtime` 0.9.0 adds: the voices `buzz`, `ratchet` and `pop` in `react/sound.json`, and `clap` and `shaker` in its bed's `kit`. A reel's cues may carry `pitch` (semitones) and `gain`. Earlier versions refuse a motion that uses them.
