@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0
+
+- `check` and `publish` accept the sounds `@motionhub/runtime` 0.9.0 adds: the voices `buzz`, `ratchet` and `pop` in `react/sound.json`, and `clap` and `shaker` in its bed's `kit`. A reel's cues may carry `pitch` (semitones) and `gain`. Earlier versions refuse a motion that uses them.
+
 ## 0.13.0
 
 - The motion index can carry `aliases` from a retired canonical id to its current id. `get <old-id>` follows the alias, reports the move and records the canonical id and package. Restoring an existing old lockfile still uses its recorded old URL, version and SHA-256.
