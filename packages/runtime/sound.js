@@ -6,8 +6,8 @@
 /** The roles a cue can have: what happened in the picture */
 export const ROLES = ['land', 'move', 'draw', 'count', 'cut', 'out'];
 /** The voices a role can be drawn with, and the instruments a bed can use */
-export const VOICES = ['click', 'thump', 'tone', 'pluck', 'swish', 'scratch', 'chime', 'marimba', 'square', 'squares', 'swell', 'keys', 'noise'];
-export const KIT = ['kick', 'hat', 'rim', 'bass', 'arp', 'pluck', 'chip', 'pad', 'room'];
+export const VOICES = ['click', 'thump', 'tone', 'pluck', 'swish', 'scratch', 'chime', 'marimba', 'square', 'squares', 'swell', 'keys', 'noise', 'buzz', 'ratchet', 'pop'];
+export const KIT = ['kick', 'hat', 'rim', 'bass', 'arp', 'pluck', 'chip', 'pad', 'room', 'clap', 'shaker'];
 
 const mulberry = (seed) => () => {
   seed = (seed + 0x6d2b79f5) >>> 0;
@@ -94,6 +94,39 @@ function synth(rate, seed = 7) {
       const s = len ?? Math.max(dur, 0.1), x = band(noise(s), lo, hi);
       return mul(x, fade === 'hit' ? env(x.length, 0.002, s * 0.4) : fade === 'out' ? shape(x.length, (t) => 1 - t) : shape(x.length, (t) => Math.sin(Math.PI * t)));
     },
+    // a mains hum through a tube or a ballast: a bright saw at `freq`, flickering `flicker` times a second while it lasts
+    buzz: ({freq = 120, len = 0.4, bright = 0.6, flicker = 0}, dur) => {
+      const s = Math.max(dur, len), l = n(s), out = new Float32Array(l), k = Math.max(2, Math.round(2 + bright * 10));
+      for (let i = 0; i < l; i++) {
+        const t = i / rate;
+        let v = 0;
+        for (let h = 1; h <= k; h++) v += Math.sin(2 * Math.PI * freq * h * t) / h;
+        const gate = flicker ? (Math.sin(2 * Math.PI * flicker * t) > -0.2 ? 1 : 0.15) : 1;
+        out[i] = v * gate * Math.min(1, t / 0.006, (s - t) / 0.04);
+      }
+      return out;
+    },
+    // a run of mechanical clicks, `rate` a second, speeding up (accel > 0) or slowing (accel < 0) over its length
+    ratchet: ({rate: r = 18, lo = 1500, hi = 6000, len = 0.4, accel = 0}, dur) => {
+      const s = Math.max(dur, len), out = new Float32Array(n(s + 0.05));
+      for (let t = 0, k = 0; t < s; k++) {
+        const x = V.click({lo, hi, len: 0.012}), at = n(t), g = 0.7 + rand() * 0.3;
+        for (let i = 0; i < x.length && at + i < out.length; i++) out[at + i] += x[i] * g;
+        t += 1 / Math.max(2, r * (1 + accel * (t / s)));
+      }
+      return out;
+    },
+    // a round, pitched pop: a sine that leaps up an interval as it starts and dies fast, like a bubble or a bulb
+    pop: ({freq = 600, len = 0.14, leap = 1.8}) => {
+      const l = n(len), out = new Float32Array(l);
+      let phase = 0;
+      for (let i = 0; i < l; i++) {
+        const t = i / rate, f = freq * (1 + (leap - 1) * Math.min(1, t / (len * 0.35)));
+        phase += (2 * Math.PI * f) / rate;
+        out[i] = Math.sin(phase) * Math.min(1, t / 0.002) * Math.exp(-t / (len * 0.28));
+      }
+      return out;
+    },
   };
   const concat = (parts) => { const out = new Float32Array(parts.reduce((a, p) => a + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
   return {V, n, band, noise, env, tone};
@@ -103,8 +136,21 @@ const peak = (x) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-9);
 const add = (out, x, at, g) => { for (let i = 0; i < x.length && at + i < out.length; i++) if (at + i >= 0) out[at + i] += x[i] * g; };
 
 /** A voice spec (one layer or several) drawn for a cue of `dur` seconds */
-function voice(S, spec, dur) {
-  const layers = [].concat(spec);
+/** The settings of a layer `pitch` semitones up (or down): its notes and its filter bands move together */
+const PITCHED = ['freq', 'lo', 'hi'];
+function shifted(layer, pitch) {
+  if (!pitch) return layer;
+  const k = 2 ** (pitch / 12), out = {...layer};
+  for (const key of PITCHED) if (typeof out[key] === 'number') out[key] *= k;
+  if (Array.isArray(out.freqs)) out.freqs = out.freqs.map((f) => f * k);
+  // a voice that names no note sounds at its own default, moved too
+  if (out.freq === undefined && ['thump', 'tone', 'pluck', 'chime', 'marimba', 'square', 'swell', 'buzz', 'pop'].includes(out.voice)) {
+    out.freq = ({thump: 70, tone: 440, pluck: 440, chime: 1046, marimba: 392, square: 880, swell: 110, buzz: 120, pop: 600})[out.voice] * k;
+  }
+  return out;
+}
+function voice(S, spec, dur, pitch = 0) {
+  const layers = [].concat(spec).map((l) => shifted(l, pitch));
   const parts = layers.map((l) => { const make = S.V[l.voice]; if (!make) throw new Error(`no voice "${l.voice}": one of ${VOICES.join(', ')}`); const x = make(l, dur); return [x, l.gain ?? 1]; });
   const out = new Float32Array(Math.max(...parts.map(([x]) => x.length)));
   for (const [x, g] of parts) add(out, x, 0, g / peak(x));
@@ -125,14 +171,17 @@ function bed(S, rate, seconds, {bpm = 90, root = 147, kit = []}) {
     if (has('arp') && on) put(S.V.marimba({freq: root * 2 ** (scale[(s / 2) % scale.length | 0] / 12) * 2, len: beat}), t, 0.12);
     if (has('pluck') && [0, 3, 6].includes(step)) put(S.V.pluck({freq: root * 2 ** (scale[(s * 5) % scale.length] / 12) * 2, len: beat * 2}), t, 0.2);
     if (has('chip') && on) put(S.V.square({freq: root * 2 ** (scale[(s / 2 | 0) % 4] / 12) * 2, len: beat * 0.4}), t, 0.1);
+    if (has('clap') && (step === 2 || step === 6)) put(S.V.noise({lo: 900, hi: 2600, len: 0.12}), t, 0.4);
   }
+  // sixteenths, the first of each beat leaning harder
+  if (has('shaker')) for (let s = 0; (s * beat) / 4 < seconds; s++) put(S.V.noise({lo: 5000, hi: 12000, len: 0.05}), (s * beat) / 4, s % 4 === 0 ? 0.14 : s % 2 ? 0.06 : 0.09);
   if (has('pad')) for (let k = 0; k * beat * 8 < seconds; k++) put(S.V.swell({freq: root * [1, 1.2, 0.84, 1.12][k % 4]}, beat * 8), k * beat * 8, 0.1);
   if (has('room')) put(S.band(S.noise(seconds + 1), 80, 1200), 0, 0.05);
   return out.subarray(0, Math.ceil(seconds * rate));
 }
 
 /**
- * The sound of `seconds` with `cues` ([{at, role, dur}]) in the motion's `sound` (react/sound.json: {bpm, root, kit, roles: {land: voice, …}}), as
+ * The sound of `seconds` with `cues` ([{at, role, dur, pitch, gain}]: `pitch` in semitones moves the role's notes and bands, `gain` from 0 to 2 its loudness) in the motion's `sound` (react/sound.json: {bpm, root, kit, roles: {land: voice, …}}), as
  * mono samples at `rate`: the cues' voices over the bed, faded in and out at the ends, at a steady loudness. The same input gives the same samples.
  */
 export function renderSound({seconds, cues = [], sound, rate = 44100}) {
@@ -141,8 +190,9 @@ export function renderSound({seconds, cues = [], sound, rate = 44100}) {
   for (const c of cues) {
     const spec = sound.roles?.[c.role];
     if (!spec || c.at >= seconds) continue;
-    const x = voice(S, spec, c.dur ?? 0);
-    add(hits, x, Math.round(c.at * rate), ({land: 0.8, move: 0.9, draw: 0.8, count: 0.8, cut: 0.6, out: 0.5})[c.role] ?? 0.7);
+    const x = voice(S, spec, c.dur ?? 0, Number.isFinite(c.pitch) ? Math.max(-24, Math.min(24, c.pitch)) : 0);
+    const loud = Number.isFinite(c.gain) ? Math.max(0, Math.min(2, c.gain)) : 1;
+    add(hits, x, Math.round(c.at * rate), (({land: 0.8, move: 0.9, draw: 0.8, count: 0.8, cut: 0.6, out: 0.5})[c.role] ?? 0.7) * loud);
   }
   const b = bed(S, rate, seconds, sound), h = peak(hits.subarray(0, len)), p = peak(b);
   const out = new Float32Array(len), fadeIn = 0.25 * rate, fadeOut = 1.5 * rate;
