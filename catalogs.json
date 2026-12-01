@@ -68,6 +68,16 @@
       ]
     },
     {
+      "id": "promos",
+      "name": "Promos and openings",
+      "line": "Launches, stings and announcements, said in a few bold beats.",
+      "motions": [
+        "@motionhub/neon-sign",
+        "@motionhub/marquee-bulbs",
+        "@motionhub/enamel-pins"
+      ]
+    },
+    {
       "id": "footage",
       "name": "Over your footage",
       "line": "Drawn over a video you bring: a person speaking, a screen recording.",
