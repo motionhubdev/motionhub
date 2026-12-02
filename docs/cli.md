@@ -108,7 +108,7 @@ npx @motionhub/cli status [--pr <number>] --json
 
 Your submissions and their progress, signed in with `login`: shares waiting for you to submit, submitted and published versions, open pull requests, each required check (`check` and `ownership`), the reviewer workflow when available, the latest review decision, concrete reviewer feedback and what happens next. With a motion id it selects your newest share for that motion; with `--pr` it reads one of your pull requests, including after it was closed or merged. `--json` returns the same records for an agent or another tool.
 
-The same information is on [your page](https://motionhub.dev/you/) under **In review** and **Shared**. The command line's credential selects your own motionhub submission records; check runs and review comments come from the public GitHub pull request. No GitHub token is needed.
+The same information is on [your page](https://motionhub.dev/you/), on each motion's row under **Motions** (the **In review** filter shows only those on their way). The command line's credential selects your own motionhub submission records; check runs and review comments come from the public GitHub pull request. No GitHub token is needed.
 
 ## login, whoami, logout
 
@@ -128,7 +128,7 @@ npx @motionhub/cli artifact upload <index.html|site.zip|directory> [--id <artifa
 
 A page, a ZIP with `index.html` at its root, or a static site's directory (zipped for you) uploaded as a private Artifact draft, up to 8 MiB. `--id` uploads a new version of that draft. Use relative asset URLs; for Vite, build with `--base ./`. When the command line is not signed in, it signs in first, as `login` does.
 
-The CLI prints a single **Preview** link at `/artifact/<id>/preview`. Sign in to view your latest draft in a full-height sandboxed frame. A slim header provides reload and management controls.
+The CLI prints a single **Preview** link at `/artifact/<id>/preview`. Sign in to view your latest draft in a full-height sandboxed frame, with its manage panel beside it: versions (numbered v1, v2, …, each with an optional note), share links open 1, 7 or 30 days, publishing, a cover, the name, and deleting it. The preview stays open while the page is in view.
 
 To update an Artifact, pass the UUID between `/artifact/` and `/preview` as `--id`. For example, `/artifact/12345678-1234-1234-1234-123456789abc/preview` uses `--id 12345678-1234-1234-1234-123456789abc`.
 

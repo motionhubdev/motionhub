@@ -125,6 +125,6 @@ When the person asks to preview a page, motion demo or built static site on Moti
 2. Run `npx @motionhub/cli@latest artifact upload ./dist --title "Descriptive name"`. Use the person's name for the work when provided. Keep titles within 1–100 characters and quote names containing spaces.
 3. For subsequent iterations, reuse the Artifact UUID from the returned `/artifact/<id>/preview` URL with `--id <id>`. Add `--title "New name"` to rename it on a successful upload, or omit the title to keep it.
 4. If login is required, give the person the authorization link printed by the CLI and keep the process running while they confirm in their browser. Continue the upload after authorization.
-5. Return the single Preview URL printed by the CLI. The author signs in to see the latest draft with a slim management header. Publishing and share links are available in Manage.
+5. Return the single Preview URL printed by the CLI. The author signs in to see the latest draft beside its manage panel (behind Manage on a narrow screen): its versions, share links, publishing, cover, name and deleting it. All their Artifacts are also on their page, under Artifacts.
 
 For example, create with `npx @motionhub/cli@latest artifact upload index.html --title "账目桥"`, then update with `npx @motionhub/cli@latest artifact upload index.html --id <id>`. Uploading creates a private draft.
