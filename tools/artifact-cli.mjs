@@ -158,7 +158,7 @@ export async function artifactCli(command, args) {
     }
     return;
   }
-  const usage = 'Usage: motionhub artifact upload <index.html|site.zip|directory> [--id <artifact-id>] [--title <name>]';
+  const usage = 'Usage: motionhub artifact upload <folder|film.zip> [--id <artifact-id>] [--title <name>]';
   const [action, path, ...flags] = args;
   if (command !== 'artifact' || action !== 'upload' || !path) throw new Error(usage);
   let values;
