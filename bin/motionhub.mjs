@@ -22,7 +22,7 @@ import {statusCli} from '../tools/status-cli.mjs';
 const USAGE = `usage: motionhub check [dir or MOTION.md ...] [--format-only] [--author <handle>] [--author-id <account-id>] [--was <motion.json>]
        motionhub search [words ...]
        motionhub login | whoami | logout
-       motionhub artifact upload <index.html|site.zip|directory> [--id <artifact-id>] [--title <name>]
+       motionhub artifact upload <folder|film.zip> [--id <artifact-id>] [--title <name>]
        motionhub get [<id>] [--out <dir>] [--private]
        motionhub init <slug> [--handle <handle>]
        motionhub tokens [MOTION.md] [--out <file>]
