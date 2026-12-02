@@ -21,6 +21,8 @@ A motion is a directory:
 
 A motion can also be one file: a `MOTION.md` that starts with front matter holding its `spec`, `name` and `tokens`, in a short form (`floor: "#E8D5B7"`). It says the same as `tokens.json` would, and it has no components, poster or credits.
 
+Make the film in the engine the project already uses; only in an empty folder, with no engine named, make it with OpenMotionStudio (section 5).
+
 ## 1. Choose the motion
 
 - **The person named one** (a name, an id, or a `motionhub.dev/<id>` link, or the older `motionhub.dev/m/<id>`): use it.
@@ -57,12 +59,19 @@ Read all of `MOTION.md` before drawing anything, and `tokens.json` beside it, or
 
 ## 5. In your engine
 
+**Choose the engine from the project first.** A motion is drawn in whatever engine the film is made in; it never decides that engine.
+
+- **The project already is one**: Remotion (`remotion` in `package.json`), HyperFrames (`hyperframes` in `package.json`, or a HyperFrames composition), OpenMotionStudio (`film.tsx` at the project's root, or `.motion-studio/`) or another engine (GSAP, HTML and CSS): make the film there, in that engine and that project's own way, and follow the skills the person has for it (Remotion's, HyperFrames'). Do not start another engine beside it.
+- **The person named an engine** ("a Remotion film"): use it, even in an empty folder.
+- **Otherwise**, in an empty folder or with no engine named or found: make it with OpenMotionStudio's `oms` command. Read https://openmotion.studio/llms.txt and follow it: it installs `oms` and its skill, asking first. `oms motion use <id> "<folder>"` takes the motion into the project as `get` does, and the film imports `react/` components as they are, with no binding.
+
 **When the motion has `react/`**, use its components rather than drawing the look again. They are React components that import only `@motionhub/runtime`, and a binding gives them their time and tokens in your engine:
 
 | Engine | Binding | How |
 | --- | --- | --- |
 | Remotion | `npm i @motionhub/remotion` | Wrap the composition in `<MotionProvider tokens={tokens}>` (`import tokens from '../motions/<id>/tokens.json'`), add `<MotionFonts />`, and import components from `../motions/<id>/react/parts/<file>.tsx`. In several motions, wrap each scene in `<MotionScope tokens>` from `@motionhub/runtime` |
 | HyperFrames | `npm i @motionhub/hyperframes`, then `npx motionhub-hyperframes --out assets/motion` (every motion in `./motions/`) | Load `assets/motion/motion.css` and `motion.js`; `Motion.mount(el, (t) => [...])` draws `Motion.components` from your GSAP timeline. In several motions, `Motions[<id>]` is each |
+| OpenMotionStudio | None: its film draws in `@motionhub/runtime` | Import components from `./motions/<id>/react/parts/<file>.tsx`, as the `oms` skill says |
 
 Read the binding's README first. Each component's `meta` says what it is for (`purpose`, `line`, `fits`) and what each parameter means, and `react/previews/<file>.jpg` shows it; read a component's code only when you use it. A parameter's `type` says what it takes (SPEC.md §12, Parameters: `text`, `number`, `px`, `progress`, `color`, `[x, y]`, a choice written `a | b`, …): a parameter of type `progress` runs from 0 to 1: animate it in your engine, on the words that call for it. A component that draws in 3D imports `three`, which you install. `Caption` (from `@motionhub/runtime`) draws a spoken line in the motion's caption skin. Lay out each scene for your story; the components are the look, not the film.
 
