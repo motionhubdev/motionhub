@@ -71,6 +71,8 @@ Each motion's components draw in its own tokens, even side by side in one frame:
 
 ## In Remotion or HyperFrames
 
+Your agent makes the film in the engine your project already uses. In an empty folder, unless you name Remotion or HyperFrames, it makes it with [OpenMotionStudio](https://openmotion.studio/skill)'s `oms` command.
+
 A motion's tokens become values in either engine, and a motion with `react/` brings components that run in both unchanged. Each engine's guide starts from its own agent skills beside motionhub's:
 
 - **[Remotion](remotion.md)**: with Remotion's skills, or by hand with [`@motionhub/remotion`](../packages/remotion/README.md)
