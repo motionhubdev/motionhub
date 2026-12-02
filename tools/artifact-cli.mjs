@@ -12,7 +12,7 @@ const credentialPath = () => {
   if (origin.protocol !== 'https:' || origin.origin !== base) throw new Error('MOTIONHUB_ARTIFACT_ORIGIN must be an HTTPS origin.');
   return join(home, origin.origin === production ? 'artifact-token' : 'artifact-token-' + encodeURIComponent(origin.host));
 };
-const limit = 8 * 1024 * 1024;
+const limit = 20 * 1024 * 1024;
 const readToken = () => readFile(credentialPath(), 'utf8').catch((error) => {
   if (error.code === 'ENOENT') return '';
   throw error;
@@ -102,7 +102,7 @@ export async function zipDirectory(root) {
       if (!entry.isFile() || central.length >= 256 || path.length > 240) throw new Error('Unsupported or oversized directory.');
       const file = join(root, path);
       const name = Buffer.from(path);
-      if (offset + centralSize + name.length * 2 + 98 + (await stat(file)).size > limit) throw new Error('Artifact exceeds 8 MiB.');
+      if (offset + centralSize + name.length * 2 + 98 + (await stat(file)).size > limit) throw new Error('Artifact exceeds 20 MiB.');
       const data = await readFile(file);
       const local = Buffer.alloc(30), record = Buffer.alloc(46);
       local.writeUInt32LE(0x04034b50);
@@ -175,7 +175,7 @@ export async function artifactCli(command, args) {
   if (title !== undefined && (!title || title.length > 100)) throw new Error('Title must contain 1 to 100 characters.');
   const info = await stat(path);
   const type = info.isDirectory() || /\.zip$/i.test(path) ? 'application/zip' : /\.html$/i.test(path) ? 'text/html' : '';
-  if (!type || (!info.isFile() && !info.isDirectory()) || (info.isFile() && info.size > limit)) throw new Error('Use HTML, ZIP, or a static site directory up to 8 MiB.');
+  if (!type || (!info.isFile() && !info.isDirectory()) || (info.isFile() && info.size > limit)) throw new Error('Use the folder oms player writes, or it as a ZIP, up to 20 MiB.');
   const body = info.isDirectory() ? await zipDirectory(path) : await readFile(path);
   const endpoint = '/api/artifacts' + (id ? '/' + id : '');
   const headers = {'content-type': type};

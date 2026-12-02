@@ -126,7 +126,7 @@ npx @motionhub/cli logout
 npx @motionhub/cli artifact upload <folder|film.zip> [--id <artifact-id>] [--title <name>]
 ```
 
-An Artifact is a film made with [OpenMotionStudio](https://openmotion.studio/), played on the web: the folder `oms player <project> --out <folder>` writes (`index.html`, `player.js`, `frame.js`, `soundtrack.mp4` when it has sound, and its clips in `clips/`), zipped for you, or that folder as a ZIP, uploaded as a private Artifact draft, up to 8 MiB. Nothing else is taken: motionhub.dev refuses any other page or file. `--id` uploads a new version of that draft. When the command line is not signed in, it signs in first, as `login` does.
+An Artifact is a film made with [OpenMotionStudio](https://openmotion.studio/), played on the web: the folder `oms player <project> --out <folder>` writes (`index.html`, `player.js`, `frame.js`, `soundtrack.mp4` when it has sound, and its clips in `clips/`), zipped for you, or that folder as a ZIP, uploaded as a private Artifact draft, up to 20 MiB. Nothing else is taken: motionhub.dev refuses any other page or file. `--id` uploads a new version of that draft. When the command line is not signed in, it signs in first, as `login` does.
 
 The CLI prints a single **Preview** link at `/artifact/<id>/preview`. Sign in to view your latest draft in a full-height sandboxed frame, with its manage panel beside it: versions (numbered v1, v2, …, each with an optional note), share links open 1, 7 or 30 days, publishing, a cover, the name, and deleting it. The preview stays open while the page is in view.
 
