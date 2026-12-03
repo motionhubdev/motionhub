@@ -6,23 +6,25 @@
       "name": "Explainers",
       "line": "How something works and why, or a claim taken apart and checked, drawn as it is explained.",
       "motions": [
-        "@motionhub/lab-notebook",
-        "@motionhub/riso-pop",
         "@camilaon/idea-map",
+        "@motionhub/evidence-board",
         "@motionhub/iso-works",
-        "@motionhub/clay-world",
         "@motionhub/night-diagram",
+        "@motionhub/drafting-table",
+        "@motionhub/riso-pop",
         "@motionhub/earth-block",
         "@motionhub/plumb-line",
-        "@motionhub/drafting-table",
-        "@motionhub/tape-wall",
-        "@motionhub/snapshot-line",
-        "@motionhub/red-pencil",
-        "@motionhub/evidence-board",
         "@motionhub/light-table",
         "@motionhub/typewriter-notes",
         "@motionhub/index-cards",
-        "@camilaon/origami"
+        "@camilaon/origami",
+        "@motionhub/clay-world",
+        "@motionhub/proofline",
+        "@motionhub/tape-wall",
+        "@motionhub/pixel-quest",
+        "@motionhub/lab-notebook",
+        "@motionhub/red-pencil",
+        "@motionhub/snapshot-line"
       ]
     },
     {
@@ -51,15 +53,23 @@
       ]
     },
     {
+      "id": "lessons",
+      "name": "Courses and lessons",
+      "line": "Teaching a subject: course introductions, concepts and first lessons, for a class or on your own.",
+      "motions": [
+        "@motionhub/proofline",
+        "@motionhub/clay-world",
+        "@motionhub/pixel-quest",
+        "@motionhub/tape-wall"
+      ]
+    },
+    {
       "id": "product",
       "name": "Product walkthroughs",
       "line": "What a product does and how to use it: features, set-up, launches and demos.",
       "motions": [
         "@motionhub/screen-desk",
-        "@camilaon/tideframe",
-        "@motionhub/pixel-quest",
-        "@motionhub/snapshot-line",
-        "@motionhub/riso-pop"
+        "@camilaon/tideframe"
       ]
     },
     {
@@ -81,6 +91,12 @@
         "@motionhub/marker-margin",
         "@motionhub/live-studio"
       ]
+    },
+    {
+      "id": "vertical",
+      "name": "Short vertical videos",
+      "line": "Made for phones at 9:16: shorts, reels and stories, told in seconds.",
+      "motions": []
     }
   ]
 }
