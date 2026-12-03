@@ -3,6 +3,7 @@
 ## 0.17.0
 
 - A reel may be portrait, for a motion made for phones: `export const reel = {seconds, width: 1080, height: 1920}`. `check` and `publish` refuse any other size than 1920×1080 or 1080×1920, and a poster whose shape is not its reel's. The index gives each reel's `aspect`, `16:9` or `9:16`, and a portrait reel is rendered to a 1080×1920 video.
+- The reel player is transparent in a frame, so the page behind it shows at the sides of a reel of another shape than the frame's; on its own, rendering, or full screen it stays black.
 
 ## 0.16.0
 
