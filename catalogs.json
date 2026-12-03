@@ -6,23 +6,25 @@
       "name": "Explainers",
       "line": "How something works and why, or a claim taken apart and checked, drawn as it is explained.",
       "motions": [
-        "@motionhub/lab-notebook",
-        "@motionhub/riso-pop",
         "@camilaon/idea-map",
+        "@motionhub/evidence-board",
         "@motionhub/iso-works",
         "@motionhub/clay-world",
+        "@motionhub/proofline",
+        "@motionhub/riso-pop",
         "@motionhub/night-diagram",
         "@motionhub/earth-block",
         "@motionhub/plumb-line",
         "@motionhub/drafting-table",
         "@motionhub/tape-wall",
-        "@motionhub/snapshot-line",
-        "@motionhub/red-pencil",
-        "@motionhub/evidence-board",
         "@motionhub/light-table",
         "@motionhub/typewriter-notes",
         "@motionhub/index-cards",
-        "@camilaon/origami"
+        "@motionhub/pixel-quest",
+        "@camilaon/origami",
+        "@motionhub/lab-notebook",
+        "@motionhub/red-pencil",
+        "@motionhub/snapshot-line"
       ]
     },
     {
@@ -56,10 +58,7 @@
       "line": "What a product does and how to use it: features, set-up, launches and demos.",
       "motions": [
         "@motionhub/screen-desk",
-        "@camilaon/tideframe",
-        "@motionhub/pixel-quest",
-        "@motionhub/snapshot-line",
-        "@motionhub/riso-pop"
+        "@camilaon/tideframe"
       ]
     },
     {
