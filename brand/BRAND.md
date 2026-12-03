@@ -10,6 +10,7 @@ one vermilion that belongs to the logo and to the one action a page asks for. Ev
 | `brand.tokens.json` | The tokens, in the [W3C Design Tokens Format](https://www.designtokens.org/tr/2025.10/format/): colours for the light and dark themes, font stacks, weights, sizes and radii. The one place a colour or a size is decided |
 | `tokens.css` | The tokens as CSS custom properties (`--color-bg`, `--font-ui`, `--size-base`, …). Generated: `node tools/brand.mjs` |
 | `logo/logo.svg`, `logo/logo-dark.svg` | The lockup, mark and wordmark, for light and dark grounds |
+| `logo/logo.png` | The lockup at twice its size on the light `surface`, for email and anywhere else SVG does not show |
 | `logo/mark.svg` | The mark alone |
 | `logo/wordmark.svg` | The wordmark alone, in `currentColor` |
 | `logo/icon.svg`, `logo/icon-light.svg`, `logo/icon-16.svg`, `logo/icon-square.svg` | The app icon: on ink (the default), on paper, one ball for 16 px and below, and square-cornered for platforms that round their own |
@@ -79,6 +80,7 @@ It reads as movement in one direction, which is what a motion gives a film.
   size apart. Keep clear space of at least the height of the `h` around it.
 - On paper or white use `logo.svg`; on ink use `logo-dark.svg`; on anything else use `wordmark.svg` in one colour
   that reads on it, without the mark.
+- In email use `logo.png` at 165 × 28 px: mail clients show no SVG.
 - Below 24 px use an icon, not the lockup; at 16 px use `icon-16.svg`.
 - Do not recolour the mark, add effects, set the wordmark in another typeface, or put the logo on a poster.
 
