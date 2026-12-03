@@ -76,6 +76,9 @@ const page = (name, id, version, heavy, scripts, css = true) => `<!doctype html>
 <title>${name}: reel</title>
 ${css ? '<link rel="stylesheet" href="reel.css">\n' : ''}<style>
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+/* in a frame the page behind it shows at the sides of a reel of another shape; on its own or full screen it is black */
+html.framed, html.framed body { background: transparent; }
+:root:fullscreen { background: #000; }
 #player, .shell { position: fixed; inset: 0; }
 .shell.idle { cursor: none; }
 .frame { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; overflow: hidden; cursor: pointer; }

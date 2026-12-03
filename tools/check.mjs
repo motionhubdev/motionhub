@@ -53,6 +53,8 @@ const POSTER_BYTES = 500 * 1024;
 
 // The hub's rules (CONTRIBUTING.md)
 const REEL_SECONDS = 30;
+/** The sizes a reel is drawn and rendered at (HUB.md, "Reels"): landscape, or portrait for a motion made for phones */
+export const REEL_SIZES = [[1920, 1080], [1080, 1920]];
 /** What a component is for in a film (CONTRIBUTING.md, Tool directories): its `meta.purpose` */
 export const PURPOSES = ['title', 'open', 'close', 'data', 'compare', 'steps', 'term', 'link', 'quote', 'mark', 'transition', 'ground'];
 // a motion's sound (react/sound.json): the names @motionhub/runtime/sound draws (tests/sound.test.mjs holds the two together)
@@ -595,6 +597,13 @@ export function jpegSize(buf) {
   return null;
 }
 
+/** A reel's size as `react/reel.tsx` exports it (`export const reel = {seconds, width, height}`): 1920×1080 where it gives none, as the player draws it */
+export function reelSize(src) {
+  const body = /export\s+const\s+reel\s*=\s*\{([^}]*)\}/.exec(src)?.[1] ?? '';
+  const number = (key) => { const m = new RegExp(`\\b${key}\\s*:\\s*([\\d.]+)`).exec(body); return m ? Number(m[1]) : undefined; };
+  return {width: number('width') ?? 1920, height: number('height') ?? 1080};
+}
+
 function checkPoster(path, add) {
   const buf = readFileSync(path);
   if (buf.length > POSTER_BYTES) add('poster.size', 'poster.jpg', `${buf.length} bytes: at most ${POSTER_BYTES}`);
@@ -914,6 +923,13 @@ function checkHub(dir, manifest, {author, authorId, accounts, catalogue, was, sh
     const seconds = Number(/export\s+const\s+reel\s*=\s*\{[^}]*\bseconds\s*:\s*([\d.]+)/.exec(reel)?.[1]);
     if (!/export\s+default\b/.test(reel)) add('hub.reel', 'react/reel.tsx', 'a reel has a default export: the component the player draws');
     if (!(seconds > 0 && seconds <= REEL_SECONDS)) add('hub.reel', 'react/reel.tsx', `a reel exports \`const reel = {seconds}\`, at most ${REEL_SECONDS}`);
+    // the reel is drawn, rendered and shown at one of two sizes, and the poster stands in for it, so it has the reel's shape
+    const {width, height} = reelSize(reel);
+    if (!REEL_SIZES.some(([w, h]) => w === width && h === height)) add('hub.reel', 'react/reel.tsx', `a reel is ${REEL_SIZES.map(([w, h]) => `${w}×${h}`).join(' or ')}, not ${width}×${height}`);
+    else if (existsSync(join(dir, 'poster.jpg'))) {
+      const poster = jpegSize(readFileSync(join(dir, 'poster.jpg')));
+      if (poster && (poster.width > poster.height) !== (width > height)) add('hub.reel', 'poster.jpg', `the poster is ${poster.width}×${poster.height}: it has the shape of its reel, ${width > height ? 'landscape' : 'portrait'}`);
+    }
   }
 }
 

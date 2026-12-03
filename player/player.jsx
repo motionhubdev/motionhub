@@ -22,6 +22,7 @@ const Footage = ({style}) => <div style={{width: '100%', height: '100%', backgro
 // the motion's, from mount()
 let Reel, reel, cues, sound, samples, tokens, audible, W, H, LENGTH, wait;
 const params = new URLSearchParams(location.search);
+if (window.self !== window.top) document.documentElement.classList.add('framed');
 const asked = params.get('autoplay') === '1';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // opened on its own, a reel that draws in 3D waits for a tap on a device that would struggle with it: few cores, little

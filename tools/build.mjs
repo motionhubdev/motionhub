@@ -28,7 +28,7 @@ import {createHash} from 'node:crypto';
 import {copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {dirname, join, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {checkAliases, checkCatalogs, checkMotion, listMotions, motionId, readAccounts, readAliases} from './check.mjs';
+import {checkAliases, checkCatalogs, checkMotion, listMotions, motionId, readAccounts, readAliases, reelSize} from './check.mjs';
 import {files, tgz} from './pack.mjs';
 import {handleOf} from './security/ownership.mjs';
 
@@ -42,6 +42,9 @@ import {llmsIndex, writeDocs} from './docs.mjs';
 const ROOT = resolve(fileURLToPath(import.meta.url), '../..');
 const SERVED = /^(motion\.json|MOTION(\.[A-Za-z0-9-]+)?\.md|tokens\.json|CREDITS\.md|poster\.jpg)$/;
 
+/** A reel's shape in the index, `16:9` or `9:16` (its size is one of check.mjs's REEL_SIZES) */
+const aspectOf = ({width, height}) => (width > height ? '16:9' : '9:16');
+
 /** The index row for one motion, and its package. */
 export function pack(dir) {
   const manifest = JSON.parse(readFileSync(join(dir, 'motion.json'), 'utf8'));
@@ -54,8 +57,8 @@ export function pack(dir) {
     // every row names its authors by handle, the way motion/0.7 does; a row of an earlier motion keeps its github too
     authors: manifest.authors.map((a) => ({...a, handle: handleOf(a).toLowerCase()})), ...(manifest.basedOn ? {basedOn: manifest.basedOn} : {}), ...(manifest.fit ? {fit: manifest.fit} : {}), license: manifest.license, poster: `/m/${slug}/poster.jpg`, tools,
     package: {url: `/m/${slug}/${version}.tgz`, sha256: createHash('sha256').update(archive).digest('hex'), bytes: archive.length},
-    // the player of its reel (react/reel.tsx), which player/build.mjs writes
-    ...(existsSync(join(dir, 'react/reel.tsx')) ? {reel: `/play/${slug}/`} : {}),
+    // the player of its reel (react/reel.tsx), which player/build.mjs writes, and the reel's shape, which its poster shares
+    ...(existsSync(join(dir, 'react/reel.tsx')) ? {reel: `/play/${slug}/`, aspect: aspectOf(reelSize(readFileSync(join(dir, 'react/reel.tsx'), 'utf8')))} : {}),
   };
   return {row, archive, served: names.filter((n) => SERVED.test(n))};
 }
