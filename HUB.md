@@ -67,7 +67,7 @@ A reel is also rendered to a video (`player/render.mjs`): 1920×1080 at 30 frame
 
 ## Catalogs
 
-`catalogs.json` sorts the motions by the form of film each is made for, which is how someone arriving with a film in mind looks for a look: explainers, data stories, stories, tutorials, breakdowns, promos and openings, and motions drawn over footage the maker brings. It is the hub's, not the format's: a motion does not say which catalogs it is in, so the hub can change them without a motion changing its version.
+`catalogs.json` sorts the motions by the form of film each is made for, which is how someone arriving with a film in mind looks for a look: explainers (taking a claim apart and checking it among them), data visualization, stories, product walkthroughs, promos and openings, and motions drawn over footage the maker brings. It is the hub's, not the format's: a motion does not say which catalogs it is in, so the hub can change them without a motion changing its version.
 
 - Each catalog has an `id` (a-z, 0-9 and hyphens), a `name` and a `line` for the page, and `motions`, the ids in it in the order it shows them. The file's order is the home page's.
 - A motion may be in several catalogs, and is in none until a maintainer sorts it: it is still in the gallery and the index. A pull request adding a motion may add it to the catalogs; the review says where it belongs.
