@@ -112,11 +112,13 @@ def main(regular, italic):
     (social / 'og-default.svg').write_text(svg(cw, ch, f'<rect width="{cw}" height="{ch}" fill="{HEX["light"]["header"]}"/>'
                                                f'<svg x="{(cw - lw) / 2:.1f}" y="{(ch - lh) / 2:.1f}" width="{lw}" height="{lh:.1f}" viewBox="0 0 {w:.0f} {h:.0f}">{inner}</svg>', 'motionhub'))
 
-    # raster copies for places that take no SVG, drawn by rsvg-convert (librsvg)
+    # raster copies for places that take no SVG, drawn by rsvg-convert (librsvg); the lockup for email at twice its size,
+    # on the light surface, so a mail client's dark mode cannot put its ink on a dark ground
     for src, dst, size in [(out / 'icon.svg', fav / 'favicon-32.png', 32), (out / 'icon-square.svg', fav / 'apple-touch-icon.png', 180),
                            (out / 'icon-square.svg', fav / 'icon-192.png', 192), (out / 'icon-square.svg', fav / 'icon-512.png', 512),
                            (social / 'og-default.svg', social / 'og-default.png', 1200)]:
         subprocess.run(['rsvg-convert', '-w', str(size), str(src), '-o', str(dst)], check=True)
+    subprocess.run(['rsvg-convert', '-w', str(round(w * 2)), '-b', HEX['light']['surface'], str(out / 'logo.svg'), '-o', str(out / 'logo.png')], check=True)
     print(f'lockup {w:.0f}x{h:.0f}, mark {MARK_W * k:.0f}x{mark_h:.0f}')
 
 
