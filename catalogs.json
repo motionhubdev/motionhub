@@ -9,19 +9,19 @@
         "@camilaon/idea-map",
         "@motionhub/evidence-board",
         "@motionhub/iso-works",
-        "@motionhub/clay-world",
-        "@motionhub/proofline",
-        "@motionhub/riso-pop",
         "@motionhub/night-diagram",
+        "@motionhub/drafting-table",
+        "@motionhub/riso-pop",
         "@motionhub/earth-block",
         "@motionhub/plumb-line",
-        "@motionhub/drafting-table",
-        "@motionhub/tape-wall",
         "@motionhub/light-table",
         "@motionhub/typewriter-notes",
         "@motionhub/index-cards",
-        "@motionhub/pixel-quest",
         "@camilaon/origami",
+        "@motionhub/clay-world",
+        "@motionhub/proofline",
+        "@motionhub/tape-wall",
+        "@motionhub/pixel-quest",
         "@motionhub/lab-notebook",
         "@motionhub/red-pencil",
         "@motionhub/snapshot-line"
@@ -53,6 +53,17 @@
       ]
     },
     {
+      "id": "lessons",
+      "name": "Courses and lessons",
+      "line": "Teaching a subject: course introductions, concepts and first lessons, for a class or on your own.",
+      "motions": [
+        "@motionhub/proofline",
+        "@motionhub/clay-world",
+        "@motionhub/pixel-quest",
+        "@motionhub/tape-wall"
+      ]
+    },
+    {
       "id": "product",
       "name": "Product walkthroughs",
       "line": "What a product does and how to use it: features, set-up, launches and demos.",
@@ -80,6 +91,12 @@
         "@motionhub/marker-margin",
         "@motionhub/live-studio"
       ]
+    },
+    {
+      "id": "vertical",
+      "name": "Short vertical videos",
+      "line": "Made for phones at 9:16: shorts, reels and stories, told in seconds.",
+      "motions": []
     }
   ]
 }
