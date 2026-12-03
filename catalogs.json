@@ -4,7 +4,7 @@
     {
       "id": "explainers",
       "name": "Explainers",
-      "line": "How something works and why, drawn as it is explained.",
+      "line": "How something works and why, or a claim taken apart and checked, drawn as it is explained.",
       "motions": [
         "@motionhub/lab-notebook",
         "@motionhub/riso-pop",
@@ -16,12 +16,18 @@
         "@motionhub/plumb-line",
         "@motionhub/drafting-table",
         "@motionhub/tape-wall",
-        "@motionhub/snapshot-line"
+        "@motionhub/snapshot-line",
+        "@motionhub/red-pencil",
+        "@motionhub/evidence-board",
+        "@motionhub/light-table",
+        "@motionhub/typewriter-notes",
+        "@motionhub/index-cards",
+        "@camilaon/origami"
       ]
     },
     {
       "id": "data",
-      "name": "Data stories",
+      "name": "Data visualization",
       "line": "Numbers, comparisons and places, told so they land.",
       "motions": [
         "@motionhub/stage-light",
@@ -45,26 +51,15 @@
       ]
     },
     {
-      "id": "tutorials",
-      "name": "Tutorials",
-      "line": "Step by step: how to make, set up or learn something.",
+      "id": "product",
+      "name": "Product walkthroughs",
+      "line": "What a product does and how to use it: features, set-up, launches and demos.",
       "motions": [
         "@motionhub/screen-desk",
+        "@camilaon/tideframe",
         "@motionhub/pixel-quest",
-        "@camilaon/origami",
-        "@motionhub/index-cards"
-      ]
-    },
-    {
-      "id": "breakdowns",
-      "name": "Breakdowns",
-      "line": "A claim, a document or an event taken apart and checked.",
-      "motions": [
-        "@motionhub/red-pencil",
-        "@motionhub/evidence-board",
-        "@camilaon/idea-map",
-        "@motionhub/light-table",
-        "@motionhub/typewriter-notes"
+        "@motionhub/snapshot-line",
+        "@motionhub/riso-pop"
       ]
     },
     {
