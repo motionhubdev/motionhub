@@ -33,7 +33,19 @@ test('the index lists every motion, ordered by slug, with its package', () => {
     assert.equal(archive.length, m.package.bytes, m.slug);
     assert.ok(existsSync(join(out, m.poster)), m.slug);
     assert.equal(m.version, JSON.parse(readFileSync(join(ROOT, 'motions', m.slug, 'motion.json'), 'utf8')).version);
+    // a row with a reel says its shape, which its poster shares; a row without one says neither
+    if (m.reel) assert.ok(['16:9', '9:16'].includes(m.aspect), m.slug);
+    else assert.equal(m.aspect, undefined, m.slug);
   }
+});
+
+test('a portrait reel is 9:16 in the index', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'portrait-'));
+  cpSync(join(ROOT, 'motions', SLUGS.find((s) => existsSync(join(ROOT, 'motions', s, 'react/reel.tsx')))), dir, {recursive: true});
+  assert.equal(pack(dir).row.aspect, '16:9');
+  const file = join(dir, 'react/reel.tsx');
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/export const reel = \{[^}]*\}/, 'export const reel = {seconds: 20, width: 1080, height: 1920}'));
+  assert.equal(pack(dir).row.aspect, '9:16');
 });
 
 test('a package holds the whole motion, as tar reads it', () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0
+
+- A reel may be portrait, for a motion made for phones: `export const reel = {seconds, width: 1080, height: 1920}`. `check` and `publish` refuse any other size than 1920×1080 or 1080×1920, and a poster whose shape is not its reel's. The index gives each reel's `aspect`, `16:9` or `9:16`, and a portrait reel is rendered to a 1080×1920 video.
+
 ## 0.16.0
 
 - `artifact upload` takes a film made with OpenMotionStudio: the folder `oms player <project> --out <folder>` writes, or it as a ZIP, up to 20 MiB (8 MiB before). motionhub.dev refuses any other page or file.

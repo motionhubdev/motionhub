@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {PURPOSES, SPEC, listMotions, checkMotion, checkAccounts, checkAliases, checkCatalogs, expandTokens, parseFrontMatter, readAccounts, compareVersions, spdx, jpegSize} from '../tools/check.mjs';
+import {PURPOSES, SPEC, listMotions, checkMotion, checkAccounts, checkAliases, checkCatalogs, expandTokens, parseFrontMatter, readAccounts, compareVersions, spdx, jpegSize, reelSize} from '../tools/check.mjs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
@@ -379,6 +379,19 @@ test('a reel has a default export and runs at most 30 seconds', () => {
   assert.deepEqual(reel('export const reel = {seconds: 20};\nexport default function Reel() { return null; }\n').filter((c) => c === 'hub.reel'), []);
   assert.ok(reel('export const reel = {seconds: 45};\nexport default function Reel() { return null; }\n').includes('hub.reel'));
   assert.ok(reel('export function Reel() { return null; }\n').includes('hub.reel'));
+});
+
+test('a reel is landscape or portrait at the hub\'s two sizes, and its poster has its shape', () => {
+  const reel = (size, poster) => codes(motion({...(poster ? {poster} : {}), extra: {'react/reel.tsx': `export const reel = {seconds: 20${size}};\nexport default function Reel() { return null; }\n`}, manifest: {...MANIFEST, license: {text: 'CC-BY-4.0', code: 'MIT'}}})).filter((c) => c === 'hub.reel');
+  assert.deepEqual(reel(''), [], 'a reel that names no size is 1920×1080');
+  assert.deepEqual(reel(', width: 1920, height: 1080'), []);
+  assert.deepEqual(reel(', width: 1080, height: 1920', jpeg(1080, 1920)), []);
+  assert.deepEqual(reel(', width: 1080, height: 1080'), ['hub.reel']);
+  assert.deepEqual(reel(', width: 1280, height: 720'), ['hub.reel']);
+  assert.deepEqual(reel(', width: 1080'), ['hub.reel'], 'a width alone keeps the height of 1080');
+  assert.deepEqual(reel(', width: 1080, height: 1920'), ['hub.reel'], 'a portrait reel with a landscape poster');
+  assert.deepEqual(reel('', jpeg(1080, 1920)), ['hub.reel'], 'a landscape reel with a portrait poster');
+  assert.deepEqual(reelSize('export const reel = {seconds: 12, width: 1080, height: 1920};'), {width: 1080, height: 1920});
 });
 
 test('a motion\'s own faces are WOFF2, named in fonts.json and credited', () => {

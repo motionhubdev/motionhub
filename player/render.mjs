@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Renders a reel to the video a motion's page plays by default: 1920×1080 at 30 frames a second, H.264 (High, level 4.1,
+// Renders a reel to the video a motion's page plays by default: at the reel's size, 1920×1080 or 1080×1920 for a motion made
+// for phones (tools/check.mjs, REEL_SIZES), at 30 frames a second, H.264 (High, level 4.1,
 // BT.709) with its sound in AAC, a key frame every two seconds and the index ahead of the frames, so it plays on a phone while
 // it downloads. The player built by player/build.mjs is opened with ?render=1, held at each frame's time in turn and
 // photographed; the sound is react/sound.json on the reel's cues, synthesised here by the same renderSound the player uses.
@@ -14,6 +15,7 @@ import {existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSy
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {renderSound} from '../packages/runtime/sound.js';
+import {REEL_SIZES} from '../tools/check.mjs';
 import {CACHE} from './paths.mjs';
 import {PLAY, blank, differ, launch, look, reels, serve, watch} from './chrome.mjs';
 
@@ -88,7 +90,11 @@ async function render(browser, base, id, file) {
     await page.evaluate(() => document.fonts.ready);
     if (problems.length) return {problems, seconds: 0};
     const reel = await page.evaluate(() => { const {seek, ...rest} = window.__motionhub; return rest; });
-    if (reel.width !== 1920 || reel.height !== 1080) return {problems: [`is ${reel.width}×${reel.height}, not 1920×1080`], seconds: 0};
+    if (!REEL_SIZES.some(([w, h]) => w === reel.width && h === reel.height)) {
+      return {problems: [`is ${reel.width}×${reel.height}, not ${REEL_SIZES.map(([w, h]) => `${w}×${h}`).join(' or ')}`], seconds: 0};
+    }
+    // the page opened landscape; a portrait reel is photographed at its own size
+    if (reel.width !== 1920) await page.setViewportSize({width: reel.width, height: reel.height});
     const frames = Math.round(reel.seconds * FPS);
     const args = ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-'];
     if (reel.sound) {
