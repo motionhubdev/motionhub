@@ -189,9 +189,9 @@ test('init needs no network: signed in but with motionhub.dev out of reach, it s
   const home = mkdtempSync(join(tmpdir(), 'home-')), project = mkdtempSync(join(tmpdir(), 'project-'));
   // a kept credential for an origin nothing answers at
   mkdirSync(join(home, '.motionhub'));
-  writeFileSync(join(home, '.motionhub', 'artifact-token-127.0.0.1%3A9'), 'kept-token');
+  writeFileSync(join(home, '.motionhub', 'token-127.0.0.1%3A9'), 'kept-token');
   const bin = new URL('../bin/motionhub.mjs', import.meta.url).pathname;
-  const out = execFileSync(process.execPath, [bin, 'init', 'my-look'], {cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: {...process.env, HOME: home, USERPROFILE: home, MOTIONHUB_ARTIFACT_ORIGIN: 'https://127.0.0.1:9'}});
+  const out = execFileSync(process.execPath, [bin, 'init', 'my-look'], {cwd: project, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: {...process.env, HOME: home, USERPROFILE: home, MOTIONHUB_ORIGIN: 'https://127.0.0.1:9'}});
   assert.match(out, /your-handle\/my-look/);
   assert.equal(JSON.parse(readFileSync(join(project, 'motions/my-look/motion.json'), 'utf8')).scope, 'your-handle');
 });

@@ -1,6 +1,6 @@
 ---
 name: motionhub
-description: Find a motion (a reusable look for narrated and explanatory video) on motionhub.dev and make a film in it with any engine. Use when asked to make a video, animation or explainer "in the style of" a named motion or a motionhub link, to pick a look for one, to read a motion directory (motion.json, MOTION.md, tokens.json), to turn a project's look into a motion and upload it for themselves or publish it on motionhub, or to upload and update an Artifact preview.
+description: Find a motion (a reusable look for narrated and explanatory video) on motionhub.dev and make a film in it with any engine. Use when asked to make a video, animation or explainer "in the style of" a named motion or a motionhub link, to pick a look for one, to read a motion directory (motion.json, MOTION.md, tokens.json), or to turn a project's look into a motion and upload it for themselves or publish it on motionhub.
 ---
 
 # Making a film in a motion
@@ -125,15 +125,3 @@ To build on someone else's motion, publish yours under your own scope, name thei
 ## 8. Check before you hand it over
 
 Put a frame of your film beside `poster.jpg`, if the motion has one: the same ground, the same colours in the same roles, the same faces. Then read Essence and Avoid once more against the film, and fix what does not hold.
-
-## 9. Upload an Artifact preview
-
-When the person asks to preview a film they made with OpenMotionStudio on MotionHub, upload it with the CLI. An Artifact is only such a film: motionhub.dev refuses any other page or site.
-
-1. Write the film's web player: `npx -y @motionhub/oms player <project> --out ./film`. The folder holds `index.html`, `player.js`, `frame.js`, `soundtrack.mp4` and `clips/`, and nothing else; add nothing to it.
-2. Run `npx @motionhub/cli@latest artifact upload ./film --title "Descriptive name"`. Use the person's name for the work when provided. Keep titles within 1–100 characters and quote names containing spaces.
-3. For subsequent iterations, reuse the Artifact UUID from the returned `/artifact/<id>/preview` URL with `--id <id>`. Add `--title "New name"` to rename it on a successful upload, or omit the title to keep it.
-4. If login is required, give the person the authorization link printed by the CLI and keep the process running while they confirm in their browser. Continue the upload after authorization.
-5. Return the single Preview URL printed by the CLI. The author signs in to see the latest draft beside its manage panel (behind Manage on a narrow screen): its versions, share links, publishing, cover, name and deleting it. All their Artifacts are also on their page, under Artifacts.
-
-For example, create with `npx @motionhub/cli@latest artifact upload ./film --title "账目桥"`, then update with `npx @motionhub/cli@latest artifact upload ./film --id <id>`. Uploading creates a private draft.

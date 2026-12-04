@@ -30,7 +30,7 @@ import {handleOf} from './security/ownership.mjs';
 import {ID, SPEC, checkMotion, expandTokens, listMotions, motionId, parseFrontMatter, place} from './check.mjs';
 import {files as filesOf, tgz} from './pack.mjs';
 import {privateIndex, privatePackage} from './private-cli.mjs';
-import {keptToken, origin, signedIn} from './artifact-cli.mjs';
+import {keptToken, origin, signedIn} from './auth-cli.mjs';
 import {createInterface} from 'node:readline/promises';
 
 export const HUB = 'https://motionhub.dev';
