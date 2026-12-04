@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0
+
+Breaking change. motionhub.dev no longer hosts Artifacts; a film made with OpenMotionStudio is played on the web from openmotion.studio.
+
+- `artifact upload` is gone, and with it every Artifact page and link on motionhub.dev.
+- The credential `login` keeps is `~/.motionhub/token` (`~/.motionhub/artifact-token` before), and the variable that names another site is `MOTIONHUB_ORIGIN` (`MOTIONHUB_ARTIFACT_ORIGIN` before). Run `motionhub login` once again, and delete `~/.motionhub/artifact-token`.
+
 ## 0.17.0
 
 - A reel may be portrait, for a motion made for phones: `export const reel = {seconds, width: 1080, height: 1920}`. `check` and `publish` refuse any other size than 1920×1080 or 1080×1920, and a poster whose shape is not its reel's. The index gives each reel's `aspect`, `16:9` or `9:16`, and a portrait reel is rendered to a 1080×1920 video.

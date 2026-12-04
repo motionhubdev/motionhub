@@ -1,5 +1,5 @@
 // Private motions from the command line: a motion of your own, kept on motionhub.dev for you alone, signed in with
-// `motionhub login` (tools/artifact-cli.mjs). A private motion is a motion in this format like any other, checked here
+// `motionhub login` (tools/auth-cli.mjs). A private motion is a motion in this format like any other, checked here
 // against the format (tools/check.mjs, not the hub's rules: it is published nowhere) and on motionhub.dev against the
 // package rules a share meets; its scope and its one author are your own handle. Nothing of it is in git, in the index
 // or on a page, and only your account can list, download or delete it. To make one public, publish it (motionhub publish).
@@ -14,7 +14,7 @@
 
 import {existsSync, readFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
-import {api, asSignedIn, bytesAt, origin} from './artifact-cli.mjs';
+import {api, asSignedIn, bytesAt, origin} from './auth-cli.mjs';
 import {ID, checkMotion, motionId} from './check.mjs';
 import {files as filesOf, tgz} from './pack.mjs';
 

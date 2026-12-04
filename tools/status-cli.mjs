@@ -5,7 +5,7 @@
 //   motionhub status <@scope/slug> [--json]   the newest share for one motion, with its pull request's details
 //   motionhub status --pr <number> [--json]   one pull request, including after it was closed or merged
 import {parseArgs} from 'node:util';
-import {api, asSignedIn} from './artifact-cli.mjs';
+import {api, asSignedIn} from './auth-cli.mjs';
 import {ID} from './check.mjs';
 
 const USAGE = 'usage: motionhub status [<@scope/slug>] [--pr <number>] [--json]';

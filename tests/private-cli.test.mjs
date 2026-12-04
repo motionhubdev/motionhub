@@ -35,7 +35,7 @@ globalThis.fetch = async (url, options = {}) => {
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'motionhub-private-'));
   mkdirSync(join(root, 'home/.motionhub'), {recursive: true});
-  writeFileSync(join(root, 'home/.motionhub/artifact-token'), 'test-credential');
+  writeFileSync(join(root, 'home/.motionhub/token'), 'test-credential');
   writeFileSync(join(root, 'mock.mjs'), MOCK);
   // a motion of Ana's own, in the format: red-pencil's files under her scope and authorship
   const dir = join(root, 'ledger');
@@ -46,7 +46,7 @@ function setup() {
   const state = (s) => writeFileSync(join(root, 'state.json'), JSON.stringify(s));
   state({});
   const run = (args, cwd = root) => promisify(execFile)(process.execPath, ['--import', join(root, 'mock.mjs'), BIN, ...args],
-    {cwd, env: {...process.env, HOME: join(root, 'home'), MOTIONHUB_ARTIFACT_ORIGIN: 'https://motionhub.dev', TEST_LOG: join(root, 'log'), TEST_STATE: join(root, 'state.json')}})
+    {cwd, env: {...process.env, HOME: join(root, 'home'), MOTIONHUB_ORIGIN: 'https://motionhub.dev', TEST_LOG: join(root, 'log'), TEST_STATE: join(root, 'state.json')}})
     .then(({stdout}) => ({code: 0, stdout}), (e) => ({code: e.code, stdout: e.stdout, stderr: e.stderr}));
   const log = () => existsSync(join(root, 'log')) ? readFileSync(join(root, 'log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
   return {root, dir, state, run, log, done: () => rmSync(root, {recursive: true, force: true})};

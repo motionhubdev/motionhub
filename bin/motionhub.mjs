@@ -12,8 +12,8 @@
 //   motionhub publish <dir> [--wait]
 //   motionhub status [<@scope/slug>] [--pr <number>] [--json]
 
-import {artifactCli} from '../tools/artifact-cli.mjs';
 import {readFileSync} from 'node:fs';
+import {authCli} from '../tools/auth-cli.mjs';
 import {main as check} from '../tools/check.mjs';
 import {main as hub} from '../tools/hub.mjs';
 import {privateCli} from '../tools/private-cli.mjs';
@@ -22,7 +22,6 @@ import {statusCli} from '../tools/status-cli.mjs';
 const USAGE = `usage: motionhub check [dir or MOTION.md ...] [--format-only] [--author <handle>] [--author-id <account-id>] [--was <motion.json>]
        motionhub search [words ...]
        motionhub login | whoami | logout
-       motionhub artifact upload <folder|film.zip> [--id <artifact-id>] [--title <name>]
        motionhub get [<id>] [--out <dir>] [--private]
        motionhub init <slug> [--handle <handle>]
        motionhub tokens [MOTION.md] [--out <file>]
@@ -55,7 +54,7 @@ status  your submissions and their review progress: required checks, reviewer fe
 const [command, ...args] = process.argv.slice(2);
 try {
   if (command === 'check') process.exitCode = await check(args);
-  else if (['login', 'whoami', 'logout', 'artifact'].includes(command)) await artifactCli(command, args);
+  else if (['login', 'whoami', 'logout'].includes(command)) await authCli(command, args);
   else if (['search', 'get', 'init', 'tokens', 'publish'].includes(command)) process.exitCode = await hub(command, args);
   else if (['upload', 'list', 'delete'].includes(command)) process.exitCode = await privateCli(command, args);
   else if (command === 'status') process.exitCode = await statusCli(args);

@@ -36,12 +36,12 @@ const SHARES = {
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'motionhub-status-'));
   mkdirSync(join(root, 'home/.motionhub'), {recursive: true});
-  writeFileSync(join(root, 'home/.motionhub/artifact-token'), 'test-credential');
+  writeFileSync(join(root, 'home/.motionhub/token'), 'test-credential');
   writeFileSync(join(root, 'mock.mjs'), MOCK);
   const state = (value) => writeFileSync(join(root, 'state.json'), JSON.stringify(value));
   state({});
   const run = (args) => promisify(execFile)(process.execPath, ['--import', join(root, 'mock.mjs'), BIN, ...args], {
-    cwd: root, env: {...process.env, HOME: join(root, 'home'), MOTIONHUB_ARTIFACT_ORIGIN: 'https://motionhub.dev', TEST_LOG: join(root, 'log'), TEST_STATE: join(root, 'state.json')},
+    cwd: root, env: {...process.env, HOME: join(root, 'home'), MOTIONHUB_ORIGIN: 'https://motionhub.dev', TEST_LOG: join(root, 'log'), TEST_STATE: join(root, 'state.json')},
   }).then(({stdout}) => ({code: 0, stdout}), (error) => ({code: error.code, stdout: error.stdout, stderr: error.stderr}));
   const log = () => existsSync(join(root, 'log')) ? readFileSync(join(root, 'log'), 'utf8').trim().split('\n').map((line) => JSON.parse(line)) : [];
   return {root, state, run, log, done: () => rmSync(root, {recursive: true, force: true})};

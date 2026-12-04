@@ -1,6 +1,6 @@
 # Command line
 
-`@motionhub/cli` finds, fetches and checks motions, uploads your own for you alone or publishes them for everyone, and uploads Artifacts. It needs Node.js 20 or later and has no dependencies; run it with `npx` or install it with `npm i -g @motionhub/cli` for the `motionhub` command.
+`@motionhub/cli` finds, fetches and checks motions, and uploads your own for you alone or publishes them for everyone. It needs Node.js 20 or later and has no dependencies; run it with `npx` or install it with `npm i -g @motionhub/cli` for the `motionhub` command.
 
 ```sh
 npx @motionhub/cli <command> [options]
@@ -118,26 +118,4 @@ npx @motionhub/cli whoami
 npx @motionhub/cli logout
 ```
 
-`login` signs the command line in to motionhub.dev. It prints a link: open it, sign in to motionhub.dev and confirm that it is you who started the login. Allow it only if you ran `login` yourself; a link someone sent you would sign their terminal in as you. The credential is kept in `~/.motionhub/`. `whoami` prints the account it belongs to. `logout` revokes it on motionhub.dev and deletes it.
-
-## artifact upload
-
-```sh
-npx @motionhub/cli artifact upload <folder|film.zip> [--id <artifact-id>] [--title <name>]
-```
-
-An Artifact is a film made with [OpenMotionStudio](https://openmotion.studio/), played on the web: the folder `oms player <project> --out <folder>` writes (`index.html`, `player.js`, `frame.js`, `soundtrack.mp4` when it has sound, and its clips in `clips/`), zipped for you, or that folder as a ZIP, uploaded as a private Artifact draft, up to 20 MiB. Nothing else is taken: motionhub.dev refuses any other page or file. `--id` uploads a new version of that draft. When the command line is not signed in, it signs in first, as `login` does.
-
-The CLI prints a single **Preview** link at `/artifact/<id>/preview`. Sign in to view your latest draft in a full-height sandboxed frame, with its manage panel beside it: versions (numbered v1, v2, …, each with an optional note), share links open 1, 7 or 30 days, publishing, a cover, the name, and deleting it. The preview stays open while the page is in view.
-
-To update an Artifact, pass the UUID between `/artifact/` and `/preview` as `--id`. For example, `/artifact/12345678-1234-1234-1234-123456789abc/preview` uses `--id 12345678-1234-1234-1234-123456789abc`.
-
-Use `--title` to name a new Artifact or rename an existing one while uploading. Titles accept 1–100 characters after trimming whitespace. Omit it on updates to keep the existing title. A failed upload keeps the previous title.
-
-```sh
-npx -y @motionhub/oms player ./my-film --out ./film
-npx @motionhub/cli artifact upload ./film --title "Ledger Bridge"
-npx @motionhub/cli artifact upload ./film --id <artifact-id> --title "账目桥"
-```
-
-The upload API rejects titles over 100 characters instead of truncating them.
+`login` signs the command line in to motionhub.dev. It prints a link: open it, sign in to motionhub.dev and confirm that it is you who started the login. Allow it only if you ran `login` yourself; a link someone sent you would sign their terminal in as you. The credential is kept in `~/.motionhub/token`. `whoami` prints the account it belongs to. `logout` revokes it on motionhub.dev and deletes it.
