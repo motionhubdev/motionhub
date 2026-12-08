@@ -10,10 +10,10 @@
 // React and its JSX runtime as their CommonJS exports, what a reel's script would get from require('react')
 import React from 'react';
 import jsxRuntime from 'react/jsx-runtime';
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {createRoot} from 'react-dom/client';
 import * as runtime from '@motionhub/runtime';
-import {MotionRoot, MotionRuntimeProvider} from '@motionhub/runtime';
+import {MotionRoot, MotionRuntimeProvider, createAssets} from '@motionhub/runtime';
 import {renderSound} from '../packages/runtime/sound.js';
 
 // a reel plays no footage (the catalogue holds no video): a component's <Video> is a quiet stand-in of its size
@@ -30,6 +30,10 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const weak = (navigator.hardwareConcurrency ?? 8) <= 4 || (navigator.deviceMemory ?? 8) <= 4 || matchMedia('(pointer: coarse)').matches;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const SEEK = 2, IDLE_MS = 2500;
+/** How long a still waits for what its frame loads (useAsset) before the frame fails, in seconds: render.mjs gives a frame 120 */
+const LOAD_SECONDS = 90;
+/** Two frames of the browser's: what React committed is painted */
+const painted = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 
 const Icon = ({d, fill = false}) => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -56,6 +60,9 @@ function Player() {
   const audio = useRef({ctx: null, buffer: null, src: null, startedAt: 0});
   const tRef = useRef(t);
   tRef.current = t;
+  // what the reel loads (useAsset): playing does not wait for it, and says what the frame is still without
+  const [assets] = useState(createAssets);
+  const loading = useSyncExternalStore(assets.subscribe, () => assets.pending().join(', '));
 
   const stopSound = () => { try { audio.current.src?.stop(); } catch {} audio.current.src = null; };
   const startSound = (at) => {
@@ -154,7 +161,7 @@ function Player() {
     return () => removeEventListener('keydown', key);
   }, [toggle, seek, toggleSound, fullscreen]);
 
-  const value = {useTime: () => t, useCompositionTime: () => t, fps: 30, width: W, height: H, tokens, Video: Footage};
+  const value = {useTime: () => t, useCompositionTime: () => t, fps: 30, width: W, height: H, tokens, Video: Footage, assets};
   const shown = !playing || !idle;
   return (
     <div className={`shell${shown ? '' : ' idle'}`}>
@@ -162,6 +169,7 @@ function Player() {
         <MotionRuntimeProvider value={value}><MotionRoot tokens={tokens}><Reel /></MotionRoot></MotionRuntimeProvider>
       </div>
       {!playing && <button type="button" className="big" aria-label="Play" onClick={() => setPlaying(true)}><Icon d={PLAY} fill /></button>}
+      {loading && <div className="loading" role="status">Loading {loading}</div>}
       {blocked && <button type="button" className="chip" onClick={toggleSound}><Icon d={SOUND_OFF} /> Tap for sound</button>}
       <div className="bar">
         <input className="scrub" type="range" min="0" max={LENGTH} step="0.01" value={t} aria-label="Time" aria-valuetext={`${clock(t)} of ${clock(LENGTH)}`}
@@ -182,18 +190,23 @@ function Player() {
 function Still() {
   const [at, setAt] = useState({t: 0, n: 0});
   const drawn = useRef(null);
+  const [assets] = useState(createAssets);
   useEffect(() => {
-    // seek(t) resolves once the frame at t is painted; what the renderer needs to know of the reel rides along
+    // seek(t) resolves once the frame at t is painted with everything it loads (useAsset), and rejects, naming the asset, when a
+    // load fails or takes too long; what the renderer needs to know of the reel rides along
     window.__motionhub = {seconds: LENGTH, width: W, height: H, cues, sound: audible ? sound : null, samples: audible ? samples : {},
-      seek: (t) => new Promise((done) => { drawn.current = done; setAt((a) => ({t, n: a.n + 1})); })};
+      seek: (t) => new Promise((done, fail) => { drawn.current = {done, fail}; setAt((a) => ({t, n: a.n + 1})); })};
   }, []);
   useEffect(() => {
-    const done = drawn.current;
-    if (!done) return;
+    const asked = drawn.current;
+    if (!asked) return;
     drawn.current = null;
-    requestAnimationFrame(() => requestAnimationFrame(() => done(at.t)));
+    // painted, then as long as something was loading, painted again with it loaded: a loaded model can show a part that loads more
+    (async () => {
+      do await painted(); while (await assets.settle(LOAD_SECONDS));
+    })().then(() => asked.done(at.t), asked.fail);
   }, [at]);
-  const value = {useTime: () => at.t, useCompositionTime: () => at.t, fps: 30, width: W, height: H, tokens, Video: Footage};
+  const value = {useTime: () => at.t, useCompositionTime: () => at.t, fps: 30, width: W, height: H, tokens, Video: Footage, assets};
   return (
     <div style={{position: 'absolute', left: 0, top: 0, width: W, height: H, overflow: 'hidden'}}>
       <MotionRuntimeProvider value={value}><MotionRoot tokens={tokens}><Reel /></MotionRoot></MotionRuntimeProvider>

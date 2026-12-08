@@ -4,7 +4,8 @@
 // BT.709) with its sound in AAC, a key frame every two seconds and the index ahead of the frames, so it plays on a phone while
 // it downloads. The player built by player/build.mjs is opened with ?render=1, held at each frame's time in turn and
 // photographed; the sound is react/sound.json on the reel's cues, synthesised here by the same renderSound the player uses.
-// Nothing runs on a clock: the picture at a time is the reel's at that time (HUB.md, "Reels").
+// Nothing runs on a clock: the picture at a time is the reel's at that time (HUB.md, "Reels"). A frame is photographed once
+// what it loads (useAsset) has loaded; a load that fails fails the render, naming the asset.
 //
 //   node player/render.mjs [id …] [--out dir] [--force]   after player/build.mjs. Writes <out>/m/<id>/<version>.mp4
 //                                                         (out is player/.cache/render), the path the site serves it at, for the

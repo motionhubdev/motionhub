@@ -30,7 +30,28 @@ export type MotionRuntime = {
   onFilm?(outline: FilmOutline): void;
   /** Each voiced line's speech, by line id: how long it is and its words, each from and to seconds into it */
   voice?: Record<string, {seconds: number; words?: {text: string; start: number; end: number}[]}>;
+  /** What the film's components load (useAsset), for the engine to wait for: createAssets(), one for each film or reel it draws */
+  assets?: Assets;
 };
+/** The engine's side of the assets a film loads (useAsset): one for each film or reel an engine draws */
+export type Assets = {
+  /** false when nothing is loading; true once what was loading has loaded (draw again, and settle again); rejects with the first failed load, or when something still loads after `seconds` (ASSET_TIMEOUT unless given) */
+  settle(seconds?: number): Promise<boolean>;
+  /** The labels still loading */
+  pending(): string[];
+  /** Calls `fn` when what is loading changes; returns the call that stops it */
+  subscribe(fn: () => void): () => void;
+  /** Used by useAsset: the state of `label`, loaded with `load` the first time */
+  state<T>(label: string, load: () => Promise<T> | T): {status: 'loading' | 'ready' | 'failed'; value?: T; error?: Error};
+};
+export declare function createAssets(): Assets;
+/** How long settle() waits by default, in seconds */
+export declare const ASSET_TIMEOUT: number;
+/**
+ * An asset a component loads, named by `label` (its path): undefined while it loads, its value once loaded; loaded once per label in the
+ * film. A still or an export waits for it; a load that fails throws, naming the label
+ */
+export declare function useAsset<T>(label: string, load: () => Promise<T>): T | undefined;
 export declare const MotionRuntimeProvider: FC<{value: MotionRuntime; children?: ReactNode}>;
 
 export declare const useTime: () => number;

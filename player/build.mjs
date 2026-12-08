@@ -110,6 +110,9 @@ button:focus-visible, .scrub:focus-visible { outline: 2px solid #fff; outline-of
 .chip { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 10px; border: 0; border-radius: 17px;
   background: rgba(0, 0, 0, 0.6); color: #fff; font: 500 13px/1 system-ui, sans-serif; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .chip svg { width: 18px; height: 18px; }
+/* a frame drawn while something it loads is still on its way: playing does not wait, and says so */
+.loading { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: rgba(0, 0, 0, 0.6); color: #fff; font: 500 13px/1 system-ui, sans-serif; pointer-events: none; }
 </style>
 </head>
 <body>

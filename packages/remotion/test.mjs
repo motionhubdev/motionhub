@@ -94,3 +94,41 @@ test('a component\'s params become a schema Remotion edits: the vocabulary\'s ty
   assert.equal(schema.safeParse({...props, to: null, at: undefined}).success, true, 'null where the default is none, nothing where there is no default');
   assert.deepEqual(paramDefaults(META), {title: 'Heat', draw: 1, pen: 'ink', look: 1, pace: 0.5, to: null});
 });
+
+test('what a film loads holds Remotion\'s render until it has loaded, and a failed load cancels it, naming the asset', async () => {
+  const {createAssets} = await import('@motionhub/runtime');
+  const {holdRender} = await import('./assets.js');
+  const calls = [];
+  let next = 0;
+  const remotion = {
+    delayRender: (label) => { calls.push(`delay ${label}`); return ++next; },
+    continueRender: (handle) => calls.push(`continue ${handle}`),
+    cancelRender: (error) => calls.push(`cancel ${error.message}`),
+  };
+  const later = () => new Promise((done) => setTimeout(done, 5));
+  const assets = createAssets();
+  holdRender(assets, remotion);
+  let finish;
+  assets.state('assets/scene.glb', () => new Promise((done) => { finish = done; }));
+  await later();
+  assert.deepEqual(calls, ['delay loading assets/scene.glb'], 'held while it loads, once');
+  assets.state('assets/other.glb', async () => 'b');
+  await later();
+  assert.deepEqual(calls, ['delay loading assets/scene.glb'], 'a second load waits under the same hold');
+  finish('a');
+  await later();
+  assert.deepEqual(calls, ['delay loading assets/scene.glb', 'continue 1']);
+  const failing = createAssets();
+  holdRender(failing, remotion);
+  failing.state('assets/missing.glb', () => Promise.reject(new Error('404')));
+  await later();
+  assert.deepEqual(calls.slice(2), ['cancel assets/missing.glb did not load: 404'], 'a load that fails at once, before anything is held, cancels');
+  const late = createAssets();
+  holdRender(late, remotion);
+  let refuse;
+  late.state('assets/late.glb', () => new Promise((_, no) => { refuse = no; }));
+  await later();
+  refuse(new Error('timed out'));
+  await later();
+  assert.deepEqual(calls.slice(3), ['delay loading assets/late.glb', 'cancel assets/late.glb did not load: timed out'], 'once, however often it is heard');
+});

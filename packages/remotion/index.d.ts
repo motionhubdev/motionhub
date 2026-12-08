@@ -3,6 +3,15 @@ import type {Tokens} from '@motionhub/runtime';
 
 /** A voiced line's speech: its length, its words' times into it, and, for <FilmAudio>, its clip (a URL, or a path in public/) */
 export type LineSpeech = {seconds: number; words: {text: string; start: number; end: number}[]; src?: string};
+/**
+ * Holds Remotion's render while `assets` has something loading (delayRender), lets it go once it has loaded (continueRender), and cancels
+ * it with a failed load's error (cancelRender) or after `seconds` (60 unless given). <MotionProvider> does this for its own; returns the call that stops it
+ */
+export declare function holdRender(
+  assets: import('@motionhub/runtime').Assets,
+  remotion: {delayRender(label: string, options?: {timeoutInMilliseconds?: number}): number; continueRender(handle: number): void; cancelRender(error: unknown): void},
+  seconds?: number,
+): () => void;
 export declare const MotionProvider: FC<{tokens: unknown; root?: boolean; voice?: Record<string, LineSpeech>; children?: ReactNode}>;
 /** A component's meta, as SPEC.md §12 has it */
 type MetaOf = {params?: Record<string, {type: string; doc: string; default?: unknown}>};
