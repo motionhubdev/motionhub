@@ -4,7 +4,7 @@
 // the motion's tokens follow the W3C design tokens format, and their CSS custom properties follow Style Dictionary's
 // naming (--color-ink, --font-display). An engine binding (@motionhub/remotion, @motionhub/hyperframes, or an engine's own) supplies
 // the runtime through <MotionRuntimeProvider>; this package holds no engine.
-import {Children, Fragment, createContext, createElement, isValidElement, useContext, useMemo} from 'react';
+import {Children, Fragment, createContext, createElement, isValidElement, useContext, useMemo, useSyncExternalStore} from 'react';
 
 // ---- seeded randomness: the same seed gives the same stream on every machine and in every engine ----
 /** mulberry32 */
@@ -38,7 +38,7 @@ const Runtime = createContext(null);
 /**
  * The engine's side: `value` has `useTime()` (seconds since the component's sequence began, a hook), `useCompositionTime()` (seconds since the film
  * began, a hook), `fps`, `width`, `height`, `tokens` (resolved, as resolveTokens gives them), if the engine plays video `Video`, if it wants a
- * <Film>'s structure, `onFilm(outline)`.
+ * <Film>'s structure, `onFilm(outline)`, and, if it waits for what a frame loads, `assets` (createAssets()).
  */
 export const MotionRuntimeProvider = ({value, children}) => createElement(Runtime.Provider, {value}, children);
 const runtime = () => {
@@ -57,6 +57,82 @@ export const useCurrentFrame = () => Math.round(useTime() * runtime().fps);
 export const useVideoConfig = () => { const r = runtime(); return {width: r.width, height: r.height, fps: r.fps}; };
 /** The motion's tokens, resolved: `useTokens().color.ink` */
 export const useTokens = () => runtime().tokens ?? {};
+
+// ---- assets that load: what a frame waits for before it is photographed ----
+/** How long an engine's settle() waits for loading assets by default, in seconds */
+export const ASSET_TIMEOUT = 60;
+
+/**
+ * The engine's side of assets that load, one for each film or reel it draws (an engine root), passed as `assets` in the provider's
+ * value. useAsset loads each label once in it. A still or an export calls `settle()` after it draws a frame: false when nothing is
+ * loading; true once what was loading has loaded (the engine draws again and calls it again, since a loaded model can show a component
+ * that loads more); it rejects with the first load that failed, naming its label, or when something is still loading after `seconds`.
+ * Interactive playback does not wait: `pending()` names what is still loading, so a frame drawn without it can be marked, and
+ * `subscribe(fn)` calls `fn` when that changes (it returns the call that stops it).
+ */
+export function createAssets() {
+  // label → {status: 'loading' | 'ready' | 'failed', value, error}, replaced on each change, so a snapshot is a new object
+  const states = new Map();
+  // label → its load, settled either way (it never rejects)
+  const loads = new Map();
+  const listeners = new Set();
+  const notify = () => { for (const fn of [...listeners]) fn(); };
+  const pending = () => [...states].filter(([, s]) => s.status === 'loading').map(([label]) => label);
+  const failure = () => [...states.values()].find((s) => s.status === 'failed')?.error;
+  return {
+    /** The state of `label`, loading it with `load` the first time it is asked for */
+    state(label, load) {
+      if (!states.has(label)) {
+        states.set(label, {status: 'loading'});
+        let promise;
+        try { promise = Promise.resolve(load()); } catch (e) { promise = Promise.reject(e); }
+        loads.set(label, promise.then(
+          (value) => { states.set(label, {status: 'ready', value}); notify(); },
+          (cause) => {
+            const error = new Error(`${label} did not load: ${cause instanceof Error ? cause.message : String(cause)}`, {cause});
+            states.set(label, {status: 'failed', error});
+            notify();
+          }));
+        // asked for while a component draws: those who listen hear it once the drawing is done
+        queueMicrotask(notify);
+      }
+      return states.get(label);
+    },
+    pending,
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    settle(seconds = ASSET_TIMEOUT) {
+      const failed = failure();
+      if (failed) return Promise.reject(failed);
+      const loading = pending();
+      if (!loading.length) return Promise.resolve(false);
+      return new Promise((done, fail) => {
+        const timer = Number.isFinite(seconds) ? setTimeout(() => fail(new Error(`still loading after ${seconds} s: ${pending().join(', ')}`)), seconds * 1000) : undefined;
+        Promise.all(loading.map((label) => loads.get(label))).then(() => {
+          clearTimeout(timer);
+          const error = failure();
+          if (error) fail(error); else done(true);
+        });
+      });
+    },
+  };
+}
+/** Where useAsset loads under an engine that gives no `assets`: once for each label, and nothing waits for it */
+const unwaited = createAssets();
+
+/**
+ * An asset a component loads, `load()` returning a promise of it, named by `label` (its path: 'assets/scene.glb'): undefined while it
+ * loads, its value once it has loaded. It is loaded once for each label in the film, however often the component is drawn again or
+ * shown again. A still or an export waits for it before the frame is photographed (createAssets), so what the component draws while it
+ * loads is seen only in interactive playback, which marks it. A load that fails throws, naming the label, wherever it is drawn.
+ */
+export function useAsset(label, load) {
+  if (typeof label !== 'string' || !label) throw new Error('useAsset(label, load): the label names the asset, as its path');
+  const assets = useContext(Runtime)?.assets ?? unwaited;
+  const read = () => assets.state(label, load);
+  const state = useSyncExternalStore(assets.subscribe, read, read);
+  if (state.status === 'failed') throw state.error;
+  return state.status === 'ready' ? state.value : undefined;
+}
 
 /** A video, timed by its sequence: shown from `startAt` seconds, playing its source from `trimBefore` seconds at `playbackRate`, fitted by `objectFit` */
 export const Video = (props) => {

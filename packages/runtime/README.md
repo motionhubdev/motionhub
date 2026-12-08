@@ -20,6 +20,7 @@ You do not use this package on its own: an engine binding provides it.
 | `<MotionRoot tokens>` | A full-frame box carrying the tokens as CSS custom properties |
 | `<MotionScope tokens root>` | Its children drawn in another motion, on the engine's clock: `useTokens()` under it gives that motion's tokens (a `tokens.json`, or tokens already resolved), set as custom properties on a full-frame root (`root={false}` leaves it out). A film in several motions wraps each scene, or each part of a frame, in one |
 | `<Film captions>`, `<Scene id duration>`, `<Layer id x y w h z>`, `<Line id text at dur>`, `<Sound src at …>` | A film made of scenes, for an engine that plays a whole film rather than one component: below |
+| `useAsset(label, load)` | Something a component loads (a model, a texture), named by its path: undefined while it loads, its value once it has; a still or an export waits for it: below |
 | `resolveTokens(dtcg)`, `tokenVariables(tokens)` | `tokens.json` (W3C design tokens) as values, and those values as custom properties: `--color-ink`, `--font-display`, `--duration-light`, `--easing-light`, `--caption-size` |
 
 A component colours with `var(--color-<name>)` and sets type with `var(--font-<name>)`, reads its time from `useTime()`, never from a clock, a timer or `Math.random`, and takes what changes (words, a progress from 0 to 1, a video's `src`) as props. So the same moment draws the same picture every time.
@@ -78,11 +79,37 @@ check it scene by scene without running it:
   that starts past its scene's end or before the line before it ends, lines that would be left no time, and a time that is no number of
   seconds, is an error.
 
+## Assets that load
+
+A component that draws something it has to load first (a GLB model, a texture) loads it with `useAsset`, so a still or an export waits for it rather than photograph the frame without it:
+
+```jsx
+import {useAsset} from '@motionhub/runtime';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+function Model({src}) {
+  const gltf = useAsset(src, () => new GLTFLoader().loadAsync(src));
+  if (!gltf) return null; // while it loads: seen only in interactive playback, which says so
+  return <Stage scene={gltf.scene} />;
+}
+```
+
+- `useAsset(label, load)` calls `load()`, which returns a promise, the first time `label` is asked for in the film, and never again: not on the next frame, nor when its scene is shown again, nor for another component that asks for the same label. The label names the asset, as its path, so two different things are never given one. It returns undefined while the asset loads and its value once it has.
+- A load that fails throws, in a still and in playback alike: `assets/scene.glb did not load: <its error>`, the error as `cause`. A component never draws a fallback in place of an asset that failed.
+- What a component draws while the asset loads is a fallback, and is seen only where the engine does not wait: interactive playback, which marks the frame as still loading. A still and an export wait.
+
+An engine that waits makes one registry for each film or reel it draws, `createAssets()`, and passes it as `assets` in `<MotionRuntimeProvider value>`:
+
+- `settle(seconds)` after it draws a frame: false when nothing is loading, so the frame can be photographed; true once what was loading has loaded, and the engine lets the frame draw again and calls `settle` again (a loaded model can show a component that loads more). It rejects with the first load that failed, and when something still loads after `seconds`, naming it: `still loading after 60 s: assets/scene.glb`. Without `seconds` it waits `ASSET_TIMEOUT`, 60 seconds.
+- `pending()`: the labels still loading, and `subscribe(fn)`, which calls `fn` when that changes and returns the call that stops it. Interactive playback does not wait, and reads these to mark a frame drawn while something loads.
+
+An engine that gives no `assets` draws as before: the asset loads once for each label and nothing waits for it. The reel player waits in a still and in `player/render.mjs`, and marks a playing frame; `@motionhub/remotion` holds Remotion's render while anything loads.
+
 ## Sound
 
 `@motionhub/runtime/sound` synthesises a motion's sound, with no React and no audio API: `renderSound({seconds, cues, sound, rate})` returns mono samples from the motion's `react/sound.json` (a bed at a tempo, and a voice for each role: `land`, `move`, `draw`, `count`, `cut`, `out`) and a list of cues (`[{at, role, dur, pitch, gain}]`, a reel's `export const cues`). A cue's `pitch` moves its role's sound that many semitones (−24 to 24), so a run of the same cue can make a tune, and its `gain` (0 to 2) accents it or holds it back; both are optional. The voices are `click`, `thump`, `tone`, `pluck`, `swish`, `scratch`, `chime`, `marimba`, `square`, `squares`, `swell`, `keys`, `noise`, `buzz` (a hum, which can flicker), `ratchet` (a run of mechanical clicks), `pop` (a round pitched pop), `synth` and `sample`; a bed's kit draws from `kick`, `hat`, `rim`, `bass`, `arp`, `pluck`, `chip`, `pad`, `room`, `clap` and `shaker`. The same input gives the same samples, so a player plays them and a renderer can write them to a WAV for Remotion's `<Audio>` or a HyperFrames track.
 
-An engine binding passes `<MotionRuntimeProvider value>` an object with `useTime` and `useCompositionTime` (hooks returning seconds), `fps`, `width`, `height`, `tokens` (resolved), if it plays video `Video`, if it wants a `<Film>`'s structure, `onFilm(outline)`, and, if it speaks the film's lines, `voice`.
+An engine binding passes `<MotionRuntimeProvider value>` an object with `useTime` and `useCompositionTime` (hooks returning seconds), `fps`, `width`, `height`, `tokens` (resolved), if it plays video `Video`, if it wants a `<Film>`'s structure, `onFilm(outline)`, if it speaks the film's lines, `voice`, and, if it waits for what a frame loads, `assets` (above).
 
 ### Any sound: `synth` and `sample`
 

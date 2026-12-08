@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createElement as h} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Fragment} from 'react';
-import {Caption, Easing, Film, FilmScene, Layer, Line, MotionRuntimeProvider, MotionScope, Scene, Sequence, Sound, filmOutline, useLine, interpolate, useTime, resolveTokens, seededRandom, tokenVariables, useCompositionTime, useCurrentFrame, useTokens, useVideoConfig} from './index.js';
+import {ASSET_TIMEOUT, Caption, createAssets, Easing, Film, FilmScene, Layer, Line, MotionRuntimeProvider, MotionScope, Scene, Sequence, Sound, filmOutline, useLine, interpolate, useTime, resolveTokens, seededRandom, tokenVariables, useCompositionTime, useAsset, useCurrentFrame, useTokens, useVideoConfig} from './index.js';
 
 test('a seed draws the same stream every time, and another seed another one', () => {
   const take = (seed) => { const r = seededRandom(seed); return [r(), r(), r()]; };
@@ -272,4 +272,78 @@ test('a Film reports its structure to the engine while it is drawn, once for eac
   const Twice = () => h(Fragment, null, film(['a', 'b']), film(['c']));
   renderToStaticMarkup(h(MotionRuntimeProvider, {value: {...value, onFilm: (o) => onFilm(o)}}, h(Twice)));
   assert.deepEqual(reports, ['a b', 'a b', 'c'], 'each Film reports its own structure');
+});
+
+// ---- assets that load: a still waits for them, a failure names them, and a label loads once ----
+
+/** A promise and the calls that settle it */
+const deferred = () => { let resolve, reject; const promise = new Promise((y, n) => { resolve = y; reject = n; }); return {promise, resolve, reject}; };
+const engine = (assets) => ({useTime: () => 0, useCompositionTime: () => 0, fps: 30, width: 100, height: 100, ...(assets ? {assets} : {})});
+const tick = () => new Promise((done) => setTimeout(done, 0));
+
+test('a still waits for what a frame loads, then draws it loaded; while it loads, pending names it', async () => {
+  const assets = createAssets();
+  const model = deferred();
+  let loads = 0;
+  const Model = () => h('i', null, useAsset('assets/scene.glb', () => { loads++; return model.promise; }) ?? 'fallback');
+  const draw = () => renderToStaticMarkup(h(MotionRuntimeProvider, {value: engine(assets)}, h(Model), h(Model)));
+  assert.equal(draw(), '<i>fallback</i><i>fallback</i>');
+  assert.deepEqual(assets.pending(), ['assets/scene.glb']);
+  const heard = [];
+  const stop = assets.subscribe(() => heard.push(assets.pending().length));
+  const settled = assets.settle();
+  model.resolve('chrome');
+  assert.equal(await settled, true, 'it waited');
+  assert.equal(await assets.settle(), false, 'nothing left to wait for');
+  assert.deepEqual(assets.pending(), []);
+  assert.ok(heard.includes(0), 'a listener hears the load end');
+  stop();
+  assert.equal(draw(), '<i>chrome</i><i>chrome</i>');
+  assert.equal(loads, 1, 'two components and three drawings load the label once');
+  assert.equal(ASSET_TIMEOUT, 60);
+});
+
+test('a label loaded once is not loaded again when its component is shown again', async () => {
+  const assets = createAssets();
+  let loads = 0;
+  const Model = () => h('i', null, useAsset('assets/scene.glb', async () => { loads++; return 'chrome'; }) ?? '');
+  const Film = ({shown}) => h(MotionRuntimeProvider, {value: engine(assets)}, shown ? h(Model) : null);
+  // each drawing mounts the component anew (as a scrub out of its scene and back does); the registry is the engine root's, which outlives them
+  for (const shown of [true, false, true, true]) renderToStaticMarkup(h(Film, {shown}));
+  await assets.settle();
+  for (const shown of [false, true]) renderToStaticMarkup(h(Film, {shown}));
+  assert.equal(loads, 1);
+});
+
+test('a load that fails fails the frame, naming its label: settle rejects and the component throws, interactive or still', async () => {
+  const assets = createAssets();
+  const Model = () => h('i', null, useAsset('assets/missing.glb', () => Promise.reject(new Error('404 Not Found'))) ?? 'fallback');
+  const draw = () => renderToStaticMarkup(h(MotionRuntimeProvider, {value: engine(assets)}, h(Model)));
+  assert.equal(draw(), '<i>fallback</i>');
+  await assert.rejects(assets.settle(), (e) => e.message === 'assets/missing.glb did not load: 404 Not Found' && e.cause.message === '404 Not Found');
+  // an interactive player draws again and does not wait: the failure is thrown there too, never drawn over by the fallback
+  assert.throws(draw, /assets\/missing\.glb did not load: 404 Not Found/);
+  await assert.rejects(assets.settle(), /assets\/missing\.glb did not load/, 'and it stays failed');
+  // a load that throws before it returns a promise fails the same way
+  const sync = createAssets();
+  const Broken = () => useAsset('assets/broken.glb', () => { throw new Error('bad url'); }) ?? null;
+  renderToStaticMarkup(h(MotionRuntimeProvider, {value: engine(sync)}, h(Broken)));
+  await assert.rejects(sync.settle(), /assets\/broken\.glb did not load: bad url/);
+});
+
+test('settle gives up after the seconds the engine gives it, naming what still loads', async () => {
+  const assets = createAssets();
+  const Model = () => useAsset('assets/slow.glb', () => new Promise(() => {})) ?? null;
+  renderToStaticMarkup(h(MotionRuntimeProvider, {value: engine(assets)}, h(Model)));
+  await assert.rejects(assets.settle(0.05), /still loading after 0\.05 s: assets\/slow\.glb/);
+  assert.throws(() => renderToStaticMarkup(h(MotionRuntimeProvider, {value: engine(assets)}, h(() => useAsset('', async () => 1)))), /the label names the asset/);
+});
+
+test('an engine that gives no assets draws as before: the asset loads, once, and nothing waits for it', async () => {
+  let loads = 0;
+  const Model = () => h('i', null, useAsset('assets/unwaited.glb', async () => { loads++; return 'chrome'; }) ?? 'fallback');
+  assert.equal(renderToStaticMarkup(h(MotionRuntimeProvider, {value: engine()}, h(Model))), '<i>fallback</i>');
+  await tick();
+  assert.equal(renderToStaticMarkup(h(MotionRuntimeProvider, {value: engine()}, h(Model))), '<i>chrome</i>');
+  assert.equal(loads, 1);
 });
