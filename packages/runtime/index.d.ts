@@ -81,7 +81,8 @@ export type FilmSound = {src: string; at: number; dur: number | null; until: num
 /** A <Film>'s structure: its length, its scenes in order (each from `start` seconds), and its own layers and sounds, across every scene */
 export type FilmOutline = {
   seconds: number;
-  scenes: {id: string; start: number; duration: number; layers: LayerBox[]; lines: FilmLine[]; sounds: FilmSound[]}[];
+  /** `fitted`: a scene with no duration, lasting as long as its lines take to say */
+  scenes: {id: string; start: number; duration: number; fitted?: true; layers: LayerBox[]; lines: FilmLine[]; sounds: FilmSound[]}[];
   layers: LayerBox[];
   sounds: FilmSound[];
   /** Whether the film draws its lines as captions, whole or word by word */
@@ -93,9 +94,9 @@ export type FilmOutline = {
 export type FilmWord = {text: string; start: number; end: number};
 /**
  * A line of a scene, and when it is said, in the film's seconds; a voiced one with its words, and `over`, the seconds of its speech
- * past its scene's end
+ * past its scene's end; `estimated`, one in a fitted scene not voiced yet, timed by about how long its words take to say
  */
-export type FilmLine = {id: string; text: string; speech?: SpeechPart[]; start: number; end: number; voiced?: true; words?: FilmWord[]; over?: number};
+export type FilmLine = {id: string; text: string; speech?: SpeechPart[]; start: number; end: number; voiced?: true; words?: FilmWord[]; over?: number; estimated?: true};
 /**
  * A stretch of a line's speech: words as they are said, or a pause of seconds between two stretches. A line has its `speech` only where it
  * is said otherwise than its caption reads; then it starts and ends with words, and no two pauses are next to each other
@@ -103,20 +104,29 @@ export type FilmLine = {id: string; text: string; speech?: SpeechPart[]; start: 
 export type SpeechPart = {text: string} | {pause: number};
 /** The longest <Pause>, in seconds */
 export declare const PAUSE_MAX: number;
-/** How long a scene waits before its first spoken line, and between spoken lines, in seconds */
-export declare const NARRATION: {lead: number; hold: number};
+/** A film's narration pacing, in seconds: before a scene's first spoken line, between spoken lines, and after the last in a fitted scene */
+export type Narration = {lead: number; hold: number; tail: number};
+/** The pacing a film has unless its <Film narration> says otherwise */
+export declare const NARRATION: Narration;
+/** The scene it is drawn in: its id, its start in the film's seconds and its length (a fitted scene's too) */
+export declare function useScene(): {id: string; start: number; duration: number};
 /** When a line is said, in its scene's time (as useTime() counts there), with its words where it is voiced */
 export declare function useLine(id: string): {start: number; end: number; words: FilmWord[]};
 export declare function filmOutline(
   children: ReactNode,
-  frame?: {width?: number; height?: number; captions?: boolean | 'words'; voice?: MotionRuntime['voice']; speaker?: string},
+  frame?: {width?: number; height?: number; captions?: boolean | 'words'; voice?: MotionRuntime['voice']; speaker?: string; say?: Record<string, string>; narration?: Partial<Narration>},
 ): FilmOutline;
 /**
  * Its <Scene>s laid end to end, each drawn in its span on its own clock; anything else drawn across them all; with `captions`, its lines as
- * captions (`"words"`: word by word, where they are voiced); `voice`, the voice its lines are spoken in (`provider:name`)
+ * captions (`"words"`: word by word, where they are voiced); `voice`, the voice its lines are spoken in (`provider:name`); `say`, how words
+ * are said wherever they are written (whole words, `{Qwen: 'Kwen'}`; a <Say> wins); `narration`, its pacing over NARRATION
  */
-export declare const Film: FC<{captions?: boolean | 'words'; voice?: string; children?: ReactNode}>;
-export declare const Scene: FC<{id: string; duration: number; children?: ReactNode}>;
+export declare const Film: FC<{captions?: boolean | 'words'; voice?: string; say?: Record<string, string>; narration?: Partial<Narration>; children?: ReactNode}>;
+/**
+ * `duration` seconds of the film; without one, as long as its lines take to say and `tail` after them (at least `min`), its first line `lead`
+ * in (the film's narration unless given)
+ */
+export declare const Scene: FC<{id: string; duration?: number; lead?: number; tail?: number; min?: number; children?: ReactNode}>;
 /** A box of the frame (`x`, `y`, `w`, `h` in pixels, the whole frame when left out), stacked by `z`, shown for its whole scene */
 export declare const Layer: FC<{id: string; x?: number; y?: number; w?: number; h?: number; z?: number; style?: CSSProperties; children?: ReactNode}>;
 /** The <Film> under it drawn as its scene `id` alone, on the engine's clock (its own layers on the film's), for an engine that places each scene */

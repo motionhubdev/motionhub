@@ -44,7 +44,8 @@ export const Film = () => {
 A film drawn as `@motionhub/runtime`'s `<Film>` of `<Scene>`s (0.6 or 0.7; the Open Motion Studio's films are, and its Remotion export
 writes this for one) plays in Remotion with each scene in a `Series.Sequence` of its own, so the scenes are named clips on the Studio's
 timeline. `<FilmScene id>` draws one scene of the film on the sequence's clock; `sceneFrames` gives each its length in frames, and
-`filmMetadata` the composition's, checking that the film's scenes are the ones placed:
+`filmMetadata` the composition's, checking that the film's scenes are the ones placed. A scene with no duration (`@motionhub/runtime`
+0.14) lasts as long as its lines take to say: give both the same `voice`, each line's speech by id, so the lengths are the voice's:
 
 ```tsx
 import {Composition, Series} from 'remotion';
