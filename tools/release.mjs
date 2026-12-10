@@ -1,6 +1,6 @@
 // Trusted main-branch release tooling, with no dependencies: what a release artifact holds, recorded in its manifest.json
 // with the commit and run that made it, and checked again on the runner that publishes it. Artifacts are data: never
-// import or execute anything inside them. The npm packages are staged with it here (tools/npm-package.mjs,
+// import or execute anything inside them. The npm packages are published with it here (tools/npm-package.mjs,
 // .github/workflows/publish.yaml); the site's deploy adds its own publishing to storage on top of it (site/ci/release.mjs).
 //
 //   node tools/release.mjs create <dir> <kind>   writes <dir>/manifest.json (kind: npm, site or video)
