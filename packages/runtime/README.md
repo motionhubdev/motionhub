@@ -14,12 +14,12 @@ You do not use this package on its own: an engine binding provides it.
 | `useCurrentFrame()`, `useVideoConfig()` | As Remotion's: the sequence's frame, and `{width, height, fps}` |
 | `useTokens()` | The motion's `tokens.json` resolved: `color.ink` (a CSS colour), `font.display` (a CSS stack), `duration.light` (seconds), `easing.light` (`[x1, y1, x2, y2]`), `caption.*` |
 | `seededRandom(seed)` | A stream of numbers in [0, 1) for a string or number seed: the same seed draws the same picture in every engine |
-| `<Video src startAt trimBefore playbackRate objectFit>` | The engine's video: shown from `startAt` s of the sequence, its source from `trimBefore` s |
+| `<Video src startAt trimBefore playbackRate loop objectFit>` | The engine's video: shown from `startAt` s of the sequence, its source from `trimBefore` s; with `loop`, from `trimBefore` again each time it ends |
 | `<Caption line opacity>` | One spoken line, drawn from the `caption` tokens (font, size, weight, color, background, radius, padding-y, padding-x, bottom, max-width, shadow, rule-left or rule-top; lengths in pixels, as `36` or `'36px'`; with neither color nor background, white on a dark ground; without max-width, at most 1500 px and 64 px from the frame's sides); with `line`, that line of the film's while it is said |
 | `<Sequence from duration>`, `interpolate(t, input, output, {easing})`, `Easing` | As Remotion's, in seconds: a span whose children count time from its start, a value mapped through a curve, and the curves (`Easing.bezier` takes a cubicBezier token). For composing components, as a reel does |
 | `<MotionRoot tokens>` | A full-frame box carrying the tokens as CSS custom properties |
 | `<MotionScope tokens root>` | Its children drawn in another motion, on the engine's clock: `useTokens()` under it gives that motion's tokens (a `tokens.json`, or tokens already resolved), set as custom properties on a full-frame root (`root={false}` leaves it out). A film in several motions wraps each scene, or each part of a frame, in one |
-| `<Film captions>`, `<Scene id duration>`, `<Layer id x y w h z>`, `<Line id text at dur>`, `<Sound src at …>` | A film made of scenes, for an engine that plays a whole film rather than one component: below |
+| `<Film captions>`, `<Scene id duration>`, `<Layer id x y w h z>`, `<Line id text at dur>` (with `<Pause s>`, `<Say as>`), `<Sound src at …>` | A film made of scenes, for an engine that plays a whole film rather than one component: below |
 | `useAsset(label, load)` | Something a component loads (a model, a texture), named by its path: undefined while it loads, its value once it has; a still or an export waits for it: below |
 | `resolveTokens(dtcg)`, `tokenVariables(tokens)` | `tokens.json` (W3C design tokens) as values, and those values as custom properties: `--color-ink`, `--font-display`, `--duration-light`, `--easing-light`, `--caption-size` |
 
@@ -52,6 +52,12 @@ check it scene by scene without running it:
   (without one, an equal share of the time to the next line that gives its `at`, or to the scene's end), so lines that give no time share
   their scene evenly. `<Film captions>` draws the line being said as a `<Caption>`, over everything, fading in and out; `<Caption line="id">`
   draws one line's caption where a component wants it, while that line is said.
+- **`<Pause s>` and `<Say as>`, in a line**: how a line is said where that is not how its caption reads. `<Pause s={0.45} />` is a silence
+  of `s` seconds (0.01 to `PAUSE_MAX`, 10) between two of its words; `<Say as="Kwen">Qwen</Say>` captions `Qwen` and says `Kwen` (a name a
+  voice misreads, figures to be said in words). Neither draws anything in a caption. With `text`, a line's children are what is said and
+  `text` its caption. A line said otherwise than its caption reads has `speech` in the outline, its stretches of words as said and its
+  pauses: `[{text: 'Thursday:'}, {pause: 0.3}, {text: 'Mini Max M four.'}]`, starting and ending with words, each run of pauses one; an
+  engine speaks that, each pause in its voice's own markup or as silence between stretches spoken one at a time.
 - **A narration**: `<Film voice="provider:name">` names the voice a film's lines are spoken in, and the engine that speaks them gives each
   voiced line's speech in its runtime (`voice: {[line id]: {seconds, words: [{text, start, end}]}}`, word times into the speech). A voiced
   line lasts as long as its speech, after a lead (0.4 s, before a scene's first line) or a hold (0.4 s, between lines) when it gives no

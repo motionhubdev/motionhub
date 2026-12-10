@@ -194,6 +194,54 @@ const InFilm = createContext(false);
 const elements = (children) => Children.toArray(children).flatMap((c) => (isValidElement(c) && c.type === Fragment ? elements(c.props.children) : [c]));
 /** The words of a node's text, its markup left out */
 const words = (node) => (typeof node === 'string' || typeof node === 'number' ? String(node) : isValidElement(node) ? words(node.props.children) : Array.isArray(node) ? node.map(words).join('') : '');
+/** A line's speech as its parts: words, said as written or as a <Say> gives them, and the seconds of each <Pause> */
+const speechOf = (node, out = []) => {
+  if (typeof node === 'string' || typeof node === 'number') out.push({text: String(node)});
+  else if (Array.isArray(node)) for (const n of node) speechOf(n, out);
+  else if (isValidElement(node)) {
+    if (node.type === Pause) out.push({pause: node.props.s});
+    else if (node.type === Say) out.push({say: node.props.as});
+    else speechOf(node.props.children, out);
+  }
+  return out;
+};
+
+/** The longest <Pause>, in seconds: what every voice can be asked for, in its own markup or by joining its speech with silence */
+export const PAUSE_MAX = 10;
+
+/**
+ * A line's speech where it is not its caption: its words as they are said, a pause between two stretches of them, each
+ * stretch's words joined and each run of pauses one pause; or undefined where the line is said as its caption reads.
+ */
+const lineSpeech = (id, children, text) => {
+  const parts = [];
+  for (const p of speechOf(children)) {
+    if ('pause' in p) {
+      if (!(Number.isFinite(p.pause) && p.pause >= 0.01 && p.pause <= PAUSE_MAX)) throw new Error(`<Line id="${id}">: a <Pause s> is from 0.01 to ${PAUSE_MAX} seconds`);
+      parts.push({pause: p.pause});
+      continue;
+    }
+    if ('say' in p && !(typeof p.say === 'string' && p.say.trim())) throw new Error(`<Line id="${id}">: a <Say> needs the words it is said as: <Say as="Kwen">Qwen</Say>`);
+    const words = 'say' in p ? p.say : p.text;
+    const last = parts[parts.length - 1];
+    if (last && 'text' in last) last.text += words;
+    else parts.push({text: words});
+  }
+  // A blank between a pause and the words around it is the pause's, and pauses with only blanks between them are one.
+  const said = [];
+  for (const p of parts) {
+    const last = said[said.length - 1];
+    if ('text' in p) {
+      if (p.text.trim()) said.push({text: p.text.trim().replace(/\s+/g, ' ')});
+    } else if (last && 'pause' in last) last.pause = Math.round((last.pause + p.pause) * 1000) / 1000;
+    else said.push({pause: p.pause});
+  }
+  if (!said.length) return undefined;
+  if ('pause' in said[0] || 'pause' in said[said.length - 1]) throw new Error(`<Line id="${id}">: a <Pause> goes between words; a line's own start is its at`);
+  const plain = said.length === 1 && said[0].text === text.trim().replace(/\s+/g, ' ');
+  return plain ? undefined : said;
+};
+
 const named = (what, id) => {
   if (typeof id !== 'string' || !id) throw new Error(`a <${what}> needs an id`);
   return id;
@@ -358,7 +406,12 @@ export function filmOutline(children, {width = 1920, height = 1080, captions = f
       const inner = elements(e.props.children).filter(isValidElement);
       const said = inner.filter((c) => c.type === Line);
       const times = timeLines(said, start, duration, voice ?? {});
-      const lines = said.map((c, i) => ({id: named('Line', c.props.id), text: c.props.text ?? words(c.props.children), ...times[i]}));
+      const lines = said.map((c, i) => {
+        const id = named('Line', c.props.id);
+        const text = c.props.text ?? words(c.props.children);
+        const speech = lineSpeech(id, c.props.children, text);
+        return {id, text, ...(speech ? {speech} : {}), ...times[i]};
+      });
       const sounds = inner.filter((c) => c.type === Sound).map((c) => sound(c, start, start + duration));
       scenes.push({id, start, duration, layers: unique(`layers in scene "${id}"`, inner.filter((c) => c.type === Layer).map(box)), lines, sounds});
       start += duration;
@@ -472,6 +525,12 @@ export const Layer = ({id, x = 0, y = 0, w, h, z = 0, style, children}) => {
 
 /** What a scene says: its words (the children, or `text` where the caption differs). It draws nothing; an engine may speak or caption it */
 export const Line = () => null;
+
+/** A silence of `s` seconds in a line's speech, between two of its words; the caption has nothing there */
+export const Pause = () => null;
+
+/** Words captioned as they are written (its children) and said as `as`: a name a voice would misread, or figures said in words */
+export const Say = ({children}) => children ?? null;
 
 /**
  * A sound the film plays: the file `src`, from `at` seconds of its scene (of the film, for one of the film's own), `dur` seconds of it from
