@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createElement as h} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Fragment} from 'react';
-import {ASSET_TIMEOUT, Caption, createAssets, Easing, Film, FilmScene, Layer, Line, MotionRuntimeProvider, MotionScope, Scene, Sequence, Sound, filmOutline, useLine, interpolate, useTime, resolveTokens, seededRandom, tokenVariables, useCompositionTime, useAsset, useCurrentFrame, useTokens, useVideoConfig} from './index.js';
+import {ASSET_TIMEOUT, Caption, createAssets, Easing, Film, FilmScene, Layer, Line, MotionRuntimeProvider, MotionScope, PAUSE_MAX, Pause, Say, Scene, Sequence, Sound, filmOutline, useLine, interpolate, useTime, resolveTokens, seededRandom, tokenVariables, useCompositionTime, useAsset, useCurrentFrame, useTokens, useVideoConfig} from './index.js';
 
 test('a seed draws the same stream every time, and another seed another one', () => {
   const take = (seed) => { const r = seededRandom(seed); return [r(), r(), r()]; };
@@ -75,6 +75,26 @@ test('a MotionScope draws its children in another motion, on the same clock', ()
   assert.throws(() => renderToStaticMarkup(h(MotionScope, {tokens: other}, h(Ink))), /outside its engine/);
 });
 
+test('a line is captioned as written and said with its <Say>s and <Pause>s, which never reach the caption', () => {
+  const lineOf = (...children) => filmOutline([h(Scene, {key: 's', id: 's', duration: 4}, h(Line, {id: 'l'}, ...children))]).scenes[0].lines[0];
+  const thursday = lineOf('Thursday: ', h(Pause, {s: 0.3}), h(Say, {as: 'Mini Max M four'}, 'MiniMax M4'), '.');
+  assert.equal(thursday.text, 'Thursday: MiniMax M4.');
+  assert.deepEqual(thursday.speech, [{text: 'Thursday:'}, {pause: 0.3}, {text: 'Mini Max M four.'}]);
+  assert.deepEqual(lineOf('One ', h(Pause, {s: 0.2}), ' ', h(Pause, {s: 0.25}), h('b', null, ' two')).speech, [{text: 'One'}, {pause: 0.45}, {text: 'two'}], 'a run of pauses is one');
+  assert.equal(lineOf('Said as ', h('b', null, 'written')).speech, undefined, 'a line said as its caption reads has no speech of its own');
+  const own = filmOutline([h(Scene, {key: 's', id: 's', duration: 4}, h(Line, {id: 'l', text: 'Qwen 4: open'}, 'Kwen four: ', h(Pause, {s: 1}), 'open'))]).scenes[0].lines[0];
+  assert.deepEqual([own.text, own.speech], ['Qwen 4: open', [{text: 'Kwen four:'}, {pause: 1}, {text: 'open'}]], 'with `text`, the children are said and `text` captioned');
+  for (const [children, message] of [
+    [[h(Pause, {s: 0.3}), 'late'], /goes between words/],
+    [['early', h(Pause, {s: 0.3})], /goes between words/],
+    [['a', h(Pause, {s: 0}), 'b'], /from 0.01 to/],
+    [['a', h(Pause, {s: PAUSE_MAX + 1}), 'b'], /from 0.01 to/],
+    [['a', h(Pause, {}), 'b'], /from 0.01 to/],
+    [[h(Say, {}, 'Qwen')], /needs the words it is said as/],
+  ]) assert.throws(() => lineOf(...children), message);
+  assert.equal(renderToStaticMarkup(h('p', null, h(Say, {as: 'Kwen'}, 'Qwen'), h(Pause, {s: 1}))), '<p>Qwen</p>', 'drawn, a <Say> is its words and a <Pause> nothing');
+});
+
 test('a Film reads its structure from its elements: scenes end to end, their layers in pixels, their lines, and its own layers', () => {
   const children = [
     h(Layer, {key: 'logo', id: 'logo', x: 40, y: 40, w: 200, h: 80, z: 2}),
@@ -85,7 +105,7 @@ test('a Film reads its structure from its elements: scenes end to end, their lay
     seconds: 6.5,
     scenes: [
       {id: 'intro', start: 0, duration: 2.5, layers: [{id: 'title', x: 0, y: 300, w: 1280, h: 400, z: 0}], lines: [{id: 'l1', text: 'Heat moves uphill', start: 0, end: 2.5}], sounds: []},
-      {id: 'how', start: 2.5, duration: 4, layers: [], lines: [{id: 'l2', text: 'Shown words', start: 2.5, end: 6.5}], sounds: []},
+      {id: 'how', start: 2.5, duration: 4, layers: [], lines: [{id: 'l2', text: 'Shown words', speech: [{text: 'Spoken words'}], start: 2.5, end: 6.5}], sounds: []},
     ],
     layers: [{id: 'logo', x: 40, y: 40, w: 200, h: 80, z: 2}],
     sounds: [],

@@ -15,7 +15,7 @@ export type Tokens = {
 export declare function resolveTokens(dtcg: unknown): Tokens;
 export declare function tokenVariables(tokens: Tokens | undefined): Record<string, string>;
 
-export type VideoProps = {src: string; startAt?: number; trimBefore?: number; playbackRate?: number; objectFit?: 'cover' | 'contain' | 'fill'; style?: CSSProperties};
+export type VideoProps = {src: string; startAt?: number; trimBefore?: number; playbackRate?: number; loop?: boolean; objectFit?: 'cover' | 'contain' | 'fill'; style?: CSSProperties};
 export type MotionRuntime = {
   /** seconds since the component's sequence began (a hook) */
   useTime(): number;
@@ -95,7 +95,14 @@ export type FilmWord = {text: string; start: number; end: number};
  * A line of a scene, and when it is said, in the film's seconds; a voiced one with its words, and `over`, the seconds of its speech
  * past its scene's end
  */
-export type FilmLine = {id: string; text: string; start: number; end: number; voiced?: true; words?: FilmWord[]; over?: number};
+export type FilmLine = {id: string; text: string; speech?: SpeechPart[]; start: number; end: number; voiced?: true; words?: FilmWord[]; over?: number};
+/**
+ * A stretch of a line's speech: words as they are said, or a pause of seconds between two stretches. A line has its `speech` only where it
+ * is said otherwise than its caption reads; then it starts and ends with words, and no two pauses are next to each other
+ */
+export type SpeechPart = {text: string} | {pause: number};
+/** The longest <Pause>, in seconds */
+export declare const PAUSE_MAX: number;
 /** How long a scene waits before its first spoken line, and between spoken lines, in seconds */
 export declare const NARRATION: {lead: number; hold: number};
 /** When a line is said, in its scene's time (as useTime() counts there), with its words where it is voiced */
@@ -116,6 +123,10 @@ export declare const Layer: FC<{id: string; x?: number; y?: number; w?: number; 
 export declare const FilmScene: FC<{id: string; children?: ReactNode}>;
 /** What a scene says, from `at` seconds into it for `dur` seconds (shared evenly when left out); it draws nothing */
 export declare const Line: FC<{id: string; text?: string; at?: number; dur?: number; children?: ReactNode}>;
+/** A silence of `s` seconds (0.01 to PAUSE_MAX) in a line's speech, between two of its words; the caption has nothing there */
+export declare const Pause: FC<{s: number}>;
+/** Words captioned as written (the children) and said as `as` */
+export declare const Say: FC<{as: string; children?: ReactNode}>;
 /**
  * A sound the film plays, from `at` seconds of its scene (or the film), `dur` seconds of it from `trim` into the file, looped with `loop`, at
  * `volume` dB, faded over `fadeIn`/`fadeOut` seconds, `duck` dB lower under a narration. It draws nothing; the engine plays it
