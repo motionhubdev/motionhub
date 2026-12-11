@@ -19,6 +19,12 @@ test('scenes of fractional lengths become whole frames that meet end to end and 
   assert.deepEqual(sceneFrames(filmOf([['a', 1]])), {a: 30}, '30 fps unless the film says');
 });
 
+test('a scene fitted to its lines is as long as its voice makes it, so the voice given is the length the composition gets', () => {
+  const Main = () => h(Film, {narration: {lead: 0.5, tail: 1}}, h(Scene, {id: 'a'}, h(Line, {id: 'l1'}, 'One')), h(Scene, {id: 'b', duration: 2}));
+  assert.deepEqual(sceneFrames(Main, {fps: 30, voice: {l1: {seconds: 2.5}}}), {a: 120, b: 60});
+  assert.deepEqual(sceneFrames(Main, {fps: 30, voice: {l1: {seconds: 1}}}), {a: 75, b: 60});
+});
+
 test('the scenes a composition places must be the film\'s, in order', () => {
   const Main = filmOf([['intro', 2], ['how', 3]]);
   assert.equal(filmMetadata(Main, {}, ['intro', 'how']).durationInFrames, 150);

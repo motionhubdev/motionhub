@@ -213,7 +213,7 @@ export const PAUSE_MAX = 10;
  * A line's speech where it is not its caption: its words as they are said, a pause between two stretches of them, each
  * stretch's words joined and each run of pauses one pause; or undefined where the line is said as its caption reads.
  */
-const lineSpeech = (id, children, text) => {
+const lineSpeech = (id, children, text, say = (words) => words) => {
   const parts = [];
   for (const p of speechOf(children)) {
     if ('pause' in p) {
@@ -222,10 +222,16 @@ const lineSpeech = (id, children, text) => {
       continue;
     }
     if ('say' in p && !(typeof p.say === 'string' && p.say.trim())) throw new Error(`<Line id="${id}">: a <Say> needs the words it is said as: <Say as="Kwen">Qwen</Say>`);
-    const words = 'say' in p ? p.say : p.text;
+    // Written words run together across elements (`MiniMax <b>M4</b>`) before the film's list says them; a <Say>'s are as given.
     const last = parts[parts.length - 1];
-    if (last && 'text' in last) last.text += words;
-    else parts.push({text: words});
+    if ('say' in p) parts.push({text: p.say, as: true});
+    else if (last && 'text' in last && !last.as) last.text += p.text;
+    else parts.push({text: p.text});
+  }
+  for (const [i, p] of parts.entries()) if ('text' in p) parts[i] = {text: p.as ? p.text : say(p.text)};
+  // A <Say>'s words and the written words around it are one stretch.
+  for (let i = parts.length - 1; i > 0; i--) {
+    if ('text' in parts[i] && 'text' in parts[i - 1]) parts.splice(i - 1, 2, {text: parts[i - 1].text + parts[i].text});
   }
   // A blank between a pause and the words around it is the pause's, and pauses with only blanks between them are one.
   const said = [];
@@ -240,6 +246,42 @@ const lineSpeech = (id, children, text) => {
   if ('pause' in said[0] || 'pause' in said[said.length - 1]) throw new Error(`<Line id="${id}">: a <Pause> goes between words; a line's own start is its at`);
   const plain = said.length === 1 && said[0].text === text.trim().replace(/\s+/g, ' ');
   return plain ? undefined : said;
+};
+
+/**
+ * A film's pronunciation list (`<Film say>`: words as written, each to the words it is said as) as one replacement over a
+ * line's words: whole words only, case as written, the longest first, each word replaced once.
+ */
+const sayList = (list) => {
+  if (list === undefined) return undefined;
+  const where = '<Film say>';
+  if (!list || typeof list !== 'object' || Array.isArray(list)) throw new Error(`${where}: a list of words and how each is said, as say={{Qwen: 'Kwen'}}`);
+  const entries = Object.entries(list);
+  for (const [written, said] of entries) {
+    if (!written.trim() || !(typeof said === 'string' && said.trim())) throw new Error(`${where}: "${written}" needs the words it is said as`);
+  }
+  if (!entries.length) return undefined;
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // A word of a spaced script is whole between letters and digits; one of Han, kana, Hangul or Thai is whole anywhere.
+  const pattern = entries
+    .map(([written]) => written.trim())
+    .sort((a, b) => b.length - a.length)
+    .map((w) => (UNSPACED.test(w) ? escape(w) : `(?<![\\p{L}\\p{N}])${escape(w)}(?![\\p{L}\\p{N}])`))
+    .join('|');
+  const said = new Map(entries.map(([written, as]) => [written.trim(), as.trim()]));
+  const find = new RegExp(pattern, 'gu');
+  return (words) => words.replace(find, (w) => said.get(w));
+};
+
+/** About how long a line's words take to say where it has no voice yet: 15 characters a second, 4.5 of Han, kana, Hangul and Thai */
+const SPOKEN = {spaced: 15, unspaced: 4.5};
+const estimate = (parts) => {
+  let seconds = 0;
+  for (const p of parts) {
+    if ('pause' in p) seconds += p.pause;
+    else for (const c of p.text) seconds += UNSPACED.test(c) ? 1 / SPOKEN.unspaced : 1 / SPOKEN.spaced;
+  }
+  return Math.max(0.5, Math.round(seconds * 1000) / 1000);
 };
 
 const named = (what, id) => {
@@ -281,8 +323,22 @@ const sound = (e, start, until) => {
   };
 };
 
-/** How long a scene waits before its first spoken line, and between spoken lines, in seconds */
-export const NARRATION = {lead: 0.4, hold: 0.4};
+/**
+ * How long a scene waits before its first spoken line (`lead`), and between spoken lines (`hold`), and how long a scene fitted to
+ * its lines (one with no duration) lasts after its last (`tail`), in seconds: <Film narration> and a <Scene>'s own may change them
+ */
+export const NARRATION = {lead: 0.4, hold: 0.4, tail: 1};
+
+/** <Film narration> or a <Scene>'s own lead and tail over `base`: each a number of seconds from 0 */
+const narrationOf = (where, given, base) => {
+  if (given === undefined) return base;
+  if (!given || typeof given !== 'object') throw new Error(`${where}: narration is its lead, hold and tail in seconds, as narration={{lead: 0.4, hold: 0.45, tail: 1.3}}`);
+  return {
+    lead: seconds(where, 'lead', given.lead, base.lead),
+    hold: seconds(where, 'hold', given.hold, base.hold),
+    tail: seconds(where, 'tail', given.tail, base.tail),
+  };
+};
 
 /** A line's clip as the engine gives it (`voice[id]`): its length in seconds and its words, each from and to seconds into it */
 const clipOf = (where, clip) => {
@@ -305,14 +361,18 @@ const clipOf = (where, clip) => {
  * their scene evenly. A line the engine has a voice for (`voice[id]`) lasts as long as its speech, after a lead (the first)
  * or a hold (the rest) when it gives no `at`; speech that runs past the scene's end is cut there, and `over` says by how much.
  */
-const timeLines = (lines, start, duration, voice = {}) => {
+const timeLines = (lines, start, duration, voice = {}, narration = NARRATION, estimates) => {
   const given = lines.map((e, i) => {
     const where = `<Line id="${e.props.id}">`;
     const at = seconds(where, 'at', e.props.at, undefined);
     if (at !== undefined && at >= duration) throw new Error(`${where}: at is ${at} s, past the end of its scene (${duration} s)`);
+    const gap = at === undefined ? (i === 0 ? narration.lead : narration.hold) : 0;
     const clip = clipOf(where, voice[e.props.id]);
-    if (clip) return {where, at, dur: clip.seconds, gap: at === undefined ? (i === 0 ? NARRATION.lead : NARRATION.hold) : 0, clip};
-    return {where, at, dur: seconds(where, 'dur', e.props.dur, undefined, {above: true}), gap: 0};
+    if (clip) return {where, at, dur: clip.seconds, gap, clip};
+    const dur = seconds(where, 'dur', e.props.dur, undefined, {above: true});
+    // In a scene fitted to its lines, one not voiced yet lasts about as long as its words take to say, as if it were.
+    if (dur === undefined && estimates) return {where, at, dur: estimates[i], gap, estimated: true};
+    return {where, at, dur, gap: 0};
   });
   // Lines are said in the order they are written.
   let last = -Infinity;
@@ -362,7 +422,9 @@ const timeLines = (lines, start, duration, voice = {}) => {
                 .map((w) => ({text: w.text, start: round(at + w.start), end: round(at + Math.min(w.end, end - begin))})),
               ...(wanted - limit > 1e-9 ? {over: round(wanted - limit)} : {}),
             }
-          : {}),
+          : g.estimated
+            ? {estimated: true}
+            : {}),
       });
       cursor = end;
     }
@@ -378,7 +440,7 @@ const timeLines = (lines, start, duration, voice = {}) => {
  * film's seconds. `layers` and `sounds` are the film's own, across every scene. A scene without an id or a positive duration, an id used
  * twice where it must be unique, and a sound with no file or a time that is no number of seconds, are errors.
  */
-export function filmOutline(children, {width = 1920, height = 1080, captions = false, voice = {}, speaker} = {}) {
+export function filmOutline(children, {width = 1920, height = 1080, captions = false, voice = {}, speaker, say, narration} = {}) {
   // A provider's own name for a voice may hold blanks and brackets, as MiniMax's "Chinese (Mandarin)_News_Anchor" does.
   if (speaker !== undefined && !(typeof speaker === 'string' && /^[\w.-]+:\S(?:.*\S)?$/.test(speaker))) {
     throw new Error(`<Film voice="${speaker}">: a voice is its provider and its name, as voice="minimax:Chinese (Mandarin)_News_Anchor"`);
@@ -392,6 +454,8 @@ export function filmOutline(children, {width = 1920, height = 1080, captions = f
     }
     return items;
   };
+  const sayAs = sayList(say);
+  const told = narrationOf('<Film narration>', narration, NARRATION);
   const scenes = [];
   const layers = [];
   // The film's own sounds wait for its length, which is known once every scene is read.
@@ -401,19 +465,28 @@ export function filmOutline(children, {width = 1920, height = 1080, captions = f
     if (!isValidElement(e)) continue;
     if (e.type === Scene) {
       const id = named('Scene', e.props.id);
-      const {duration} = e.props;
-      if (!(Number.isFinite(duration) && duration > 0)) throw new Error(`<Scene id="${id}"> needs its duration in seconds: duration={4}`);
+      const where = `<Scene id="${id}">`;
       const inner = elements(e.props.children).filter(isValidElement);
       const said = inner.filter((c) => c.type === Line);
-      const times = timeLines(said, start, duration, voice ?? {});
-      const lines = said.map((c, i) => {
+      // Without a duration, a scene lasts as long as its lines take to say, and its tail after them.
+      const fitted = e.props.duration === undefined;
+      if (!fitted && !(Number.isFinite(e.props.duration) && e.props.duration > 0)) throw new Error(`${where} needs its duration in seconds: duration={4}`);
+      if (fitted && !said.length) throw new Error(`${where} needs its duration in seconds (duration={4}), or lines to last as long as`);
+      if (!fitted && e.props.min !== undefined) throw new Error(`${where}: min is for a scene that lasts as long as its lines, one with no duration`);
+      const paced = narrationOf(where, {lead: e.props.lead, tail: e.props.tail}, told);
+      const texts = said.map((c) => {
         const id = named('Line', c.props.id);
         const text = c.props.text ?? words(c.props.children);
-        const speech = lineSpeech(id, c.props.children, text);
-        return {id, text, ...(speech ? {speech} : {}), ...times[i]};
+        return {id, text, speech: lineSpeech(id, c.props.children ?? c.props.text, text, sayAs)};
       });
+      const estimates = fitted ? texts.map(({text, speech}) => estimate(speech ?? [{text}])) : undefined;
+      const times = timeLines(said, start, fitted ? Infinity : e.props.duration, voice ?? {}, paced, estimates);
+      const duration = fitted
+        ? Math.max(seconds(where, 'min', e.props.min, 0), round(Math.max(...times.map((t) => t.end)) - start + paced.tail))
+        : e.props.duration;
+      const lines = texts.map(({id, text, speech}, i) => ({id, text, ...(speech ? {speech} : {}), ...times[i]}));
       const sounds = inner.filter((c) => c.type === Sound).map((c) => sound(c, start, start + duration));
-      scenes.push({id, start, duration, layers: unique(`layers in scene "${id}"`, inner.filter((c) => c.type === Layer).map(box)), lines, sounds});
+      scenes.push({id, start, duration, ...(fitted ? {fitted: true} : {}), layers: unique(`layers in scene "${id}"`, inner.filter((c) => c.type === Layer).map(box)), lines, sounds});
       start += duration;
     } else if (e.type === Layer) {
       layers.push(box(e));
@@ -445,12 +518,12 @@ export function filmOutline(children, {width = 1920, height = 1080, captions = f
  * at the film's end), and anything else among its children (a <Layer>, a background) drawn across them all. It reports its structure
  * (filmOutline) to the engine's `onFilm`, if the engine has one, while it is drawn: the engine learns the length from the scenes.
  */
-export const Film = ({captions = false, voice, children}) => {
+export const Film = ({captions = false, voice, say, narration, children}) => {
   const r = runtime();
   // Read on every frame (it is cheap: a film's children are new elements each frame), and reported while drawing, once for each
   // structure, whether or not the engine's onFilm is the same function each time: an engine that renders the film once, off the
   // page, learns it before the first frame is shown.
-  const outline = filmOutline(children, {...r, captions, voice: r.voice, speaker: voice});
+  const outline = filmOutline(children, {...r, captions, voice: r.voice, speaker: voice, say, narration});
   const reported = JSON.stringify(outline);
   const onFilm = r.onFilm;
   useMemo(() => onFilm?.(JSON.parse(reported)), [reported]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -471,17 +544,31 @@ export const Film = ({captions = false, voice, children}) => {
     if (!isValidElement(e) || e.type !== Scene) return e;
     const scene = outline.scenes[index++];
     const key = e.key ?? scene.id;
-    if (only !== null) return scene.id === only ? createElement(Runtime.Provider, {key, value: r}, e) : null;
+    const here = {id: scene.id, start: scene.start, duration: scene.duration};
+    if (only !== null) return scene.id === only ? createElement(Runtime.Provider, {key, value: r}, createElement(InScene.Provider, {value: here}, e)) : null;
     const last = index === outline.scenes.length;
     if (t < scene.start || (t >= scene.start + scene.duration && !(last && t <= outline.seconds))) return null;
     const value = {...r, useTime: () => r.useTime() - scene.start};
-    return createElement(Runtime.Provider, {key, value}, e);
+    return createElement(Runtime.Provider, {key, value}, createElement(InScene.Provider, {value: here}, e));
   }), captions && spoken ? createElement('div', {key: 'captions', style: {position: 'absolute', inset: 0, zIndex: 2147483647, pointerEvents: 'none'}},
     createElement(Caption, {line: spoken.id, words: outline.captions === 'words'})) : null)));
 };
 
 /** The film's lines and its time, for a <Caption line> anywhere in it */
 const Said = createContext(null);
+
+/** The scene drawn, for useScene */
+const InScene = createContext(null);
+
+/**
+ * The scene it is drawn in: `{id, start, duration}`, its start in the film's seconds and its length, the one a scene fitted to its
+ * lines was given. So a picture can pace itself to its scene: `const {duration} = useScene()`.
+ */
+export const useScene = () => {
+  const scene = useContext(InScene);
+  if (!scene) throw new Error('useScene(): a scene is read inside a <Scene> of a <Film>');
+  return scene;
+};
 
 /**
  * When a line of the film is said, in the time of its scene (as useTime() counts there): `{start, end, words}`, each word `{text, start,
@@ -504,7 +591,10 @@ const OnlyScene = createContext(null);
  */
 export const FilmScene = ({id, children}) => createElement(OnlyScene.Provider, {value: id}, children);
 
-/** One scene of a <Film>: `duration` seconds of it, `id` naming it. Its children (<Layer>s, <Line>s) belong to it and end with it */
+/**
+ * One scene of a <Film>: `duration` seconds of it, `id` naming it; without a duration it lasts as long as its lines take to say and
+ * `tail` after them (at least `min`), its first line `lead` in. Its children (<Layer>s, <Line>s) belong to it and end with it
+ */
 export const Scene = ({id, children}) => {
   if (!useContext(InFilm)) throw new Error(`<Scene id="${id}"> is drawn only inside a <Film>`);
   return createElement('div', {'data-scene': id, style: {position: 'absolute', inset: 0}}, children);

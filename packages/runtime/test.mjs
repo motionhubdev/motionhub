@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createElement as h} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {Fragment} from 'react';
-import {ASSET_TIMEOUT, Caption, createAssets, Easing, Film, FilmScene, Layer, Line, MotionRuntimeProvider, MotionScope, PAUSE_MAX, Pause, Say, Scene, Sequence, Sound, filmOutline, useLine, interpolate, useTime, resolveTokens, seededRandom, tokenVariables, useCompositionTime, useAsset, useCurrentFrame, useTokens, useVideoConfig} from './index.js';
+import {ASSET_TIMEOUT, Caption, createAssets, Easing, Film, FilmScene, Layer, Line, MotionRuntimeProvider, MotionScope, PAUSE_MAX, Pause, Say, Scene, Sequence, Sound, filmOutline, useLine, useScene, NARRATION, interpolate, useTime, resolveTokens, seededRandom, tokenVariables, useCompositionTime, useAsset, useCurrentFrame, useTokens, useVideoConfig} from './index.js';
 
 test('a seed draws the same stream every time, and another seed another one', () => {
   const take = (seed) => { const r = seededRandom(seed); return [r(), r(), r()]; };
@@ -366,4 +366,71 @@ test('an engine that gives no assets draws as before: the asset loads, once, and
   await tick();
   assert.equal(renderToStaticMarkup(h(MotionRuntimeProvider, {value: engine()}, h(Model))), '<i>chrome</i>');
   assert.equal(loads, 1);
+});
+
+test('a scene with no duration lasts as long as its lines take to say, and its tail; one not voiced yet, about as long as its words', () => {
+  const voice = {a1: {seconds: 2}, a2: {seconds: 1.5}, b1: {seconds: 1}};
+  const outline = filmOutline([
+    h(Scene, {key: 'a', id: 'a'}, h(Line, {id: 'a1'}, 'First'), h(Line, {id: 'a2'}, 'Second')),
+    h(Scene, {key: 'b', id: 'b', lead: 1.5, min: 3}, h(Line, {id: 'b1'}, 'Third')),
+    h(Scene, {key: 'c', id: 'c'}, h(Line, {id: 'c1'}, 'One two', h(Pause, {s: 0.5}), 'three'), h(Line, {id: 'c2', at: 3}, 'One two three four five sixty.')),
+    h(Scene, {key: 'd', id: 'd', duration: 2}, h(Line, {id: 'd1'}, 'Fixed')),
+  ], {voice, narration: {lead: 0.5, hold: 0.25}});
+  const span = (scene) => [scene.start, scene.duration, scene.fitted];
+  const said = (scene) => scene.lines.map(({start, end, estimated}) => [start, end, estimated]);
+  // a: 0.5 lead, 2 s, a 0.25 hold, 1.5 s, and the tail (NARRATION's 1 s): 5.25 s.
+  assert.deepEqual(span(outline.scenes[0]), [0, 5.25, true]);
+  assert.deepEqual(said(outline.scenes[0]), [[0.5, 2.5, undefined], [2.75, 4.25, undefined]]);
+  // b: its own 1.5 s lead and 1 s line take 3.5 s with the tail, more than its min.
+  assert.deepEqual(span(outline.scenes[1]), [5.25, 3.5, true]);
+  assert.deepEqual(said(outline.scenes[1]), [[6.75, 7.75, undefined]]);
+  // c, not voiced: 12 characters at 15 a second and its 0.5 s pause; the next line at 3 s, 30 characters in 2 s.
+  assert.deepEqual(span(outline.scenes[2]), [8.75, 6, true]);
+  assert.deepEqual(said(outline.scenes[2]), [[9.25, 10.55, true], [11.75, 13.75, true]]);
+  // A scene that gives its duration keeps it, and its unvoiced lines share it as before.
+  assert.deepEqual(span(outline.scenes[3]), [14.75, 2, undefined]);
+  assert.deepEqual(said(outline.scenes[3]), [[14.75, 16.75, undefined]]);
+  assert.equal(outline.seconds, 16.75);
+  // A min holds a short scene; Han is said slower than a spaced script.
+  const short = filmOutline([h(Scene, {key: 'a', id: 'a', min: 4}, h(Line, {id: 'x'}, '四季如春'))]);
+  assert.deepEqual([short.scenes[0].duration, short.scenes[0].lines[0].end], [4, 1.289]);
+  assert.deepEqual(NARRATION, {lead: 0.4, hold: 0.4, tail: 1});
+  for (const [bad, message] of [
+    [[h(Scene, {key: 'a', id: 'a'})], /needs its duration in seconds \(duration=\{4\}\), or lines/],
+    [[h(Scene, {key: 'a', id: 'a', duration: 2, min: 3}, h(Line, {id: 'x'}, 'X'))], /min is for a scene that lasts as long as its lines/],
+    [[h(Scene, {key: 'a', id: 'a', tail: -1}, h(Line, {id: 'x'}, 'X'))], /tail is a number of seconds from 0/],
+  ]) assert.throws(() => filmOutline(bad), message);
+  assert.throws(() => filmOutline([h(Scene, {key: 'a', id: 'a', duration: 1})], {narration: 3}), /narration is its lead, hold and tail/);
+});
+
+test('a film says its words as its pronunciation list gives them, whole words, the longest first; a <Say> wins, and the caption keeps them', () => {
+  const say = {Qwen: 'Kwen', 'MiniMax M4': 'Mini Max M four', M4: 'M four', '四季': 'si ji'};
+  const lines = filmOutline([h(Scene, {key: 'a', id: 'a', duration: 8},
+    h(Line, {id: 'l1'}, 'MiniMax M4 beat Qwen, QwenX and M4.'),
+    h(Line, {id: 'l2'}, h(Say, {as: 'Q one'}, 'Qwen'), ' and Qwen'),
+    h(Line, {id: 'l3', text: 'Qwen'}),
+    h(Line, {id: 'l4'}, 'Nothing listed'),
+    h(Line, {id: 'l5'}, '四季如春'),
+    h(Line, {id: 'l6'}, 'MiniMax ', h('b', null, 'M4'), ' and ', h('b', null, 'Qwen'), 'X'))], {say}).scenes[0].lines;
+  assert.deepEqual(lines.map((l) => [l.text, l.speech]), [
+    ['MiniMax M4 beat Qwen, QwenX and M4.', [{text: 'Mini Max M four beat Kwen, QwenX and M four.'}]],
+    ['Qwen and Qwen', [{text: 'Q one and Kwen'}]],
+    ['Qwen', [{text: 'Kwen'}]],
+    ['Nothing listed', undefined],
+    ['四季如春', [{text: 'si ji如春'}]],
+    ['MiniMax M4 and QwenX', [{text: 'Mini Max M four and QwenX'}]],
+  ]);
+  for (const [bad, message] of [[[], /a list of words and how each is said/], [{Qwen: ' '}, /"Qwen" needs the words it is said as/]]) {
+    assert.throws(() => filmOutline([h(Scene, {key: 'a', id: 'a', duration: 1})], {say: bad}), message);
+  }
+});
+
+test('useScene gives the scene drawn, a fitted one its length, drawn whole or as one scene', () => {
+  const Probe = () => { const {id, start, duration} = useScene(); return h('i', null, `${id} ${start} ${duration}`); };
+  const film = h(Film, {narration: {lead: 0, tail: 0.5}}, h(Scene, {id: 'a', duration: 2}, h(Probe)), h(Scene, {id: 'b'}, h(Line, {id: 'l', dur: 1}, 'Said'), h(Probe)));
+  const at = (t, wrap = (f) => f) => renderToStaticMarkup(h(MotionRuntimeProvider, {value: {useTime: () => t, useCompositionTime: () => t, fps: 30, width: 1920, height: 1080, voice: {l: {seconds: 1}}}}, wrap(film)));
+  assert.match(at(1), /<i>a 0 2<\/i>/);
+  assert.match(at(2.5), /<i>b 2 1.5<\/i>/);
+  assert.match(at(0.2, (f) => h(FilmScene, {id: 'b'}, f)), /<i>b 2 1.5<\/i>/);
+  assert.throws(() => renderToStaticMarkup(h(MotionRuntimeProvider, {value: {useTime: () => 0, useCompositionTime: () => 0, fps: 30, width: 1, height: 1}}, h(Probe))), /inside a <Scene> of a <Film>/);
 });
