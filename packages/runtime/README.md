@@ -19,7 +19,7 @@ You do not use this package on its own: an engine binding provides it.
 | `<Sequence from duration>`, `interpolate(t, input, output, {easing})`, `Easing` | As Remotion's, in seconds: a span whose children count time from its start, a value mapped through a curve, and the curves (`Easing.bezier` takes a cubicBezier token). For composing components, as a reel does |
 | `<MotionRoot tokens>` | A full-frame box carrying the tokens as CSS custom properties |
 | `<MotionScope tokens root>` | Its children drawn in another motion, on the engine's clock: `useTokens()` under it gives that motion's tokens (a `tokens.json`, or tokens already resolved), set as custom properties on a full-frame root (`root={false}` leaves it out). A film in several motions wraps each scene, or each part of a frame, in one |
-| `<Film captions>`, `<Scene id duration>`, `<Layer id x y w h z>`, `<Line id text at dur>` (with `<Pause s>`, `<Say as>`), `<Sound src at …>` | A film made of scenes, for an engine that plays a whole film rather than one component: below |
+| `<Film captions voice say narration>`, `<Scene id duration lead tail min>`, `useScene()`, `<Layer id x y w h z>`, `<Line id text at dur>` (with `<Pause s>`, `<Say as>`), `<Sound src at …>` | A film made of scenes, for an engine that plays a whole film rather than one component: below |
 | `useAsset(label, load)` | Something a component loads (a model, a texture), named by its path: undefined while it loads, its value once it has; a still or an export waits for it: below |
 | `resolveTokens(dtcg)`, `tokenVariables(tokens)` | `tokens.json` (W3C design tokens) as values, and those values as custom properties: `--color-ink`, `--font-display`, `--duration-light`, `--easing-light`, `--caption-size` |
 
@@ -43,7 +43,12 @@ check it scene by scene without running it:
 
 - **`<Scene id duration>`**: the scenes are laid end to end, so the film is as long as their durations together (each a finite number of
   seconds above 0). A scene is drawn only in its span, and `useTime()` inside it counts from its start; the last one holds at the film's
-  end, and past the end no scene is drawn.
+  end, and past the end no scene is drawn. **Without a `duration`**, a scene lasts as long as its lines take to say, and `tail` after the
+  last (`NARRATION.tail`, 1 s, unless `<Film narration>` says otherwise), at least `min` seconds; `lead` gives its first line its own lead.
+  A voiced line lasts as long as its speech; one not voiced yet, as long as its words take to say at about 15 characters a second (4.5 of
+  Chinese, Japanese, Korean or Thai) and its pauses, and has `estimated` in the outline. Such a scene has `fitted`, and a scene with
+  neither a duration nor lines is an error. `useScene()` gives the scene drawn, `{id, start, duration}`, so a picture paces itself to its
+  scene's length, the one a fitted scene was given.
 - **`<Layer id x y w h z>`**: a box of the frame in its pixels (the whole frame when left out), stacked by `z`, shown for the whole of its
   scene. How its content moves is the content's own, from `useTime()`. A layer that is a child of `<Film>` is the film's own: drawn across
   every scene, on the film's clock, and no scene's layer may take its id, since a picked element is told by its layer.
@@ -58,10 +63,13 @@ check it scene by scene without running it:
   `text` its caption. A line said otherwise than its caption reads has `speech` in the outline, its stretches of words as said and its
   pauses: `[{text: 'Thursday:'}, {pause: 0.3}, {text: 'Mini Max M four.'}]`, starting and ending with words, each run of pauses one; an
   engine speaks that, each pause in its voice's own markup or as silence between stretches spoken one at a time.
+- **`<Film say>`**: how words are said wherever the film writes them, as a list: `say={{Qwen: 'Kwen', 'MiniMax M4': 'Mini Max M four'}}`.
+  Whole words, case as written, the longest first; a word of Chinese, Japanese, Korean or Thai wherever it is. Only what is said changes
+  (the line's `speech`), never its caption, and a `<Say>` in a line wins over the list.
 - **A narration**: `<Film voice="provider:name">` names the voice a film's lines are spoken in, and the engine that speaks them gives each
   voiced line's speech in its runtime (`voice: {[line id]: {seconds, words: [{text, start, end}]}}`, word times into the speech). A voiced
   line lasts as long as its speech, after a lead (0.4 s, before a scene's first line) or a hold (0.4 s, between lines) when it gives no
-  `at` (`NARRATION`); its `dur` gives way to the speech. Speech that runs past its scene's end, or into the next line that gives its `at`,
+  `at` (`NARRATION`, or `<Film narration={{lead, hold, tail}}>`); its `dur` gives way to the speech. Speech that runs past its scene's end, or into the next line that gives its `at`,
   is cut there, and the line says by how much (`over`), for the engine to tell; lines it leaves no time are said where it ends, in none.
   Speech never makes the outline fail, since its length is the engine's; times the author wrote that cannot all hold still do. A voiced line in the outline has `voiced` and its `words`, in the film's seconds. `useLine(id)` gives a
   line's `{start, end, words}` in its scene's time, so a picture can move with what is said; `<Film captions="words">` draws a voiced line
