@@ -1,0 +1,40 @@
+{
+  "spec": "motion/0.7",
+  "scope": "motionhub",
+  "slug": "data-brief",
+  "version": "1.0.0",
+  "name": {
+    "en": "Data Brief",
+    "zh-CN": "数据简报"
+  },
+  "line": {
+    "en": "Every scene a numbered exhibit from a statistical brief: a headline stating the finding, charts on real axes with sources, and a cobalt guide on what is said.",
+    "zh-CN": "每个场景都是统计简报里的一张编号图表：标题直接写结论，图表有真实坐标轴和来源，钴蓝色的阅读条落在正在讲的数据上。"
+  },
+  "authors": [
+    {
+      "name": "MotionHub",
+      "handle": "motionhub"
+    }
+  ],
+  "license": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "lang": "en",
+  "tags": [
+    "flat-vector",
+    "modern",
+    "light"
+  ],
+  "fit": {
+    "for": {
+      "en": "Statistics and official figures, business results and market shares, surveys and polls, public health and the economy, comparisons of products or plans, lessons in reading a chart.",
+      "zh-CN": "统计与官方数据、业绩与市场份额、调查与民调、公共卫生与经济、产品或方案对比、教人读图表的课。"
+    },
+    "not": {
+      "en": "Stories, places and people, hand-made warmth, and films with no figures to show.",
+      "zh-CN": "故事、地点和人物、手作温度，以及没有数据可展示的片子。"
+    }
+  }
+}
