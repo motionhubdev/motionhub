@@ -1,0 +1,40 @@
+{
+  "spec": "motion/0.7",
+  "scope": "motionhub",
+  "slug": "signal-grid",
+  "version": "1.0.0",
+  "name": {
+    "en": "Signal Grid",
+    "zh-CN": "栅格讲板"
+  },
+  "line": {
+    "en": "Twelve numbered columns on cool paper: each idea a module under an ink rule, what is said blocked in signal yellow, and the board re-flows instead of cutting.",
+    "zh-CN": "冷白纸上的十二栏网格：每个要点是墨线下的一个模块，正在讲的内容用信号黄色块标出，版面重排而不切镜。"
+  },
+  "authors": [
+    {
+      "name": "MotionHub",
+      "handle": "motionhub"
+    }
+  ],
+  "license": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "lang": "en",
+  "tags": [
+    "minimal",
+    "modern",
+    "light"
+  ],
+  "fit": {
+    "for": {
+      "en": "Lectures and lessons in any subject, reports and results with figures, formulas, code and worked examples, comparisons and tables, timelines, close reading of a text.",
+      "zh-CN": "任何学科的讲座与课程、带数据的报告与结果、公式、代码与例题、对比与表格、时间线、文本精读。"
+    },
+    "not": {
+      "en": "Stories told through people and places, mood pieces, films carried by photographs or footage.",
+      "zh-CN": "以人物和地点讲述的故事、氛围短片、靠照片或实拍撑起来的片子。"
+    }
+  }
+}

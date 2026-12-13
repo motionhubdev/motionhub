@@ -1,0 +1,39 @@
+{
+  "spec": "motion/0.7",
+  "scope": "motionhub",
+  "slug": "chalk-hall",
+  "version": "1.0.0",
+  "name": {
+    "en": "Chalk Hall",
+    "zh-CN": "黑板课"
+  },
+  "line": {
+    "en": "A green-black classroom slate where the lesson is chalked as it is said in four meaningful chalks, the result boxed in yellow, the board wiped column by column.",
+    "zh-CN": "墨绿色的教室黑板，边讲边用粉笔写出来，四种颜色各有含义，结果用黄色框出，一列一列擦掉再写下一个概念。"
+  },
+  "authors": [
+    {
+      "name": "MotionHub",
+      "handle": "motionhub"
+    }
+  ],
+  "license": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "lang": "en",
+  "tags": [
+    "hand-drawn",
+    "dark"
+  ],
+  "fit": {
+    "for": {
+      "en": "Lessons worked on the board: maths step by step, functions plotted on axes, physics laws and circuits, labelled diagrams in chemistry and biology, grammar rules, exam revision.",
+      "zh-CN": "在黑板上推演的课：一步步的数学推导、坐标轴上的函数、物理定律与电路、化学和生物的标注图、语法规则、考试复习。"
+    },
+    "not": {
+      "en": "Business and product films, photographs and footage, stories told through people and places. Chinese is written whole, not stroke by stroke.",
+      "zh-CN": "商业和产品片、照片与实拍素材、以人物和地点讲述的故事。中文整字书写，而非逐笔书写。"
+    }
+  }
+}

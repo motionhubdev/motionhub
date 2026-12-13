@@ -24,7 +24,10 @@
         "@motionhub/pixel-quest",
         "@motionhub/lab-notebook",
         "@motionhub/red-pencil",
-        "@motionhub/snapshot-line"
+        "@motionhub/snapshot-line",
+        "@motionhub/chalk-hall",
+        "@motionhub/light-bench",
+        "@motionhub/signal-grid"
       ]
     },
     {
@@ -37,7 +40,8 @@
         "@motionhub/lab-notebook",
         "@motionhub/red-pencil",
         "@motionhub/letterpress-stats",
-        "@motionhub/receipt-roll"
+        "@motionhub/receipt-roll",
+        "@motionhub/data-brief"
       ]
     },
     {
@@ -60,7 +64,9 @@
         "@motionhub/proofline",
         "@motionhub/clay-world",
         "@motionhub/pixel-quest",
-        "@motionhub/tape-wall"
+        "@motionhub/tape-wall",
+        "@motionhub/chalk-hall",
+        "@motionhub/signal-grid"
       ]
     },
     {

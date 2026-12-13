@@ -1,0 +1,40 @@
+{
+  "spec": "motion/0.7",
+  "scope": "motionhub",
+  "slug": "light-bench",
+  "version": "1.0.0",
+  "name": {
+    "en": "Light Bench",
+    "zh-CN": "光学台"
+  },
+  "line": {
+    "en": "A black optical table in a dark lab, in real 3D: glass on steel posts, and beams of light computed through it by Snell's law as the camera moves round.",
+    "zh-CN": "暗室里的黑色光学平台，真 3D：钢柱上的玻璃元件，光线按斯涅尔定律实时计算穿过，镜头绕着实验移动。"
+  },
+  "authors": [
+    {
+      "name": "MotionHub",
+      "handle": "motionhub"
+    }
+  ],
+  "license": {
+    "text": "CC-BY-4.0",
+    "code": "MIT"
+  },
+  "lang": "en",
+  "tags": [
+    "3d",
+    "modern",
+    "dark"
+  ],
+  "fit": {
+    "for": {
+      "en": "Optics: light, lenses, prisms and colour, how cameras, telescopes and the eye work, and classic experiments with prisms, lenses and slits rerun in front of you.",
+      "zh-CN": "光学：光、透镜、棱镜与颜色，相机、望远镜和眼睛的原理，以及用棱镜、透镜、狭缝重现的经典实验。"
+    },
+    "not": {
+      "en": "Any subject without light passing through glass: numbers, business, stories, other branches of physics.",
+      "zh-CN": "不涉及光穿过玻璃的题材：数字、商业、故事、物理的其他分支。"
+    }
+  }
+}
