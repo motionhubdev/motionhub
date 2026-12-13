@@ -16,7 +16,7 @@ export const meta = {
     orient: {type: 'text', default: 'rows', doc: '"rows" (bars across, for names) or "columns" (bars up, for time)'},
     focus: {type: 'number', default: -1, doc: 'the bar being spoken about; -1: none'},
     grow: {type: 'progress', default: 1, doc: '0 to 1: how far the bars have grown'},
-    scale: {type: 'text', default: 'linear', doc: '"linear" from zero, or "log" when the values span orders of magnitude (say so in the note); single values only'},
+    scale: {type: 'text', default: 'linear', doc: '"linear" from zero, or "log" when the values span orders of magnitude (say so in the note); one finite positive value per row; targets and starting values must also be positive'},
     note: {type: 'text', default: '', doc: 'one line under the bars: the unit, the source, "log scale"'},
     label: {type: 'text', default: '', doc: 'the module label'},
     index: {type: 'text', default: '', doc: 'the module index'},
@@ -38,9 +38,18 @@ export function Bars({rows, series = [], stack = false, lit = -1, target = null,
   const g = unit(grow);
   const vals = (r: Row) => r.values ?? [r.value ?? 0];
   const multi = rows.some((r) => (r.values?.length ?? 0) > 1);
-  const log = scale === 'log' && !multi;
-  const f = (v: number) => (log ? Math.log10(Math.max(1, v)) + 0.35 : Math.max(0, v));
-  const extent = (r: Row) => (stack ? vals(r).reduce((a, b) => a + Math.max(0, b), 0) : Math.max(...vals(r).map(f)));
+  const log = scale === 'log';
+  const value = (r: Row) => vals(r)[0];
+  let floor = 0;
+  if (log) {
+    if (rows.some((r) => vals(r).length !== 1)) throw new Error('Log bars require one value per row. Use a linear scale for multiple series.');
+    const domain = [...rows.map(value), ...rows.flatMap((r) => r.from === undefined ? [] : [r.from]), ...(target ? [target.value] : [])];
+    if (domain.some((v) => !Number.isFinite(v) || v <= 0)) throw new Error('Log bars require finite positive values, including starting values and targets. Use a linear scale for zero or negative values.');
+    // Leave space below the smallest value so it remains visible, even when it is a fraction.
+    if (domain.length) floor = Math.log10(Math.min(...domain)) - 0.35;
+  }
+  const f = (v: number) => log ? Math.log10(v) - floor : Math.max(0, v);
+  const extent = (r: Row) => (stack ? vals(r).reduce((a, b) => a + f(b), 0) : Math.max(...vals(r).map(f)));
   const max = Math.max(...rows.map(extent), target ? f(target.value) : 0) || 1;
   const text = (r: Row) => r.shown ?? (stack ? num(vals(r).reduce((a, b) => a + b, 0)) : vals(r).map(num).join(' · '));
   const n = rows.length;
@@ -63,10 +72,10 @@ export function Bars({rows, series = [], stack = false, lit = -1, target = null,
     // a race: values run from `from` to `value`, and each row slides from its old rank to its new one
     const mp = unit(morph);
     const ease = mp * mp * (3 - 2 * mp);
-    const now = rows.map((r) => (r.from ?? r.value ?? 0) + ((r.value ?? 0) - (r.from ?? r.value ?? 0)) * ease);
+    const now = rows.map((r) => (1 - ease) * (r.from ?? value(r)) + ease * value(r));
     const rank = (xs: number[]) => { const o = xs.map((_, i) => i).sort((a, b) => xs[b] - xs[a]); const out: number[] = []; o.forEach((i, k) => { out[i] = k; }); return out; };
-    const r0 = rank(rows.map((r) => r.from ?? r.value ?? 0)), r1 = rank(rows.map((r) => r.value ?? 0));
-    const top3 = Math.max(...rows.map((r) => Math.max(r.from ?? 0, r.value ?? 0))) || 1;
+    const r0 = rank(rows.map((r) => r.from ?? value(r))), r1 = rank(rows.map(value));
+    const top3 = Math.max(...rows.map((r) => Math.max(f(r.from ?? value(r)), f(value(r))))) || 1;
     const rh = Math.min(74, Math.floor(440 / n));
     const dec = (r: Row) => (String(r.value ?? 0).split('.')[1] ?? '').length;
     return (
@@ -75,7 +84,7 @@ export function Bars({rows, series = [], stack = false, lit = -1, target = null,
           {rows.map((r, i) => {
             const on = i === focus;
             const y = (r0[i] + (r1[i] - r0[i]) * ease) * rh;
-            const w = ((Math.max(0, now[i]) / top3) * 100 * g * 0.62).toFixed(2);
+            const w = ((f(now[i]) / top3) * 100 * g * 0.62).toFixed(2);
             return (
               <div key={i} style={{position: 'absolute', left: 0, right: 0, top: y, height: rh, display: 'grid', gridTemplateColumns: '220px 1fr', columnGap: 20, alignItems: 'center', borderBottom: '1px solid var(--color-faint)'}}>
                 <div style={{fontFamily: 'var(--font-mono)', fontSize: 27, fontWeight: on ? 700 : 400, color: 'var(--color-text)', lineHeight: 1.1}}>{r.label}</div>

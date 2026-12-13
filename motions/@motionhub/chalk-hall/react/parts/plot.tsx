@@ -1,4 +1,5 @@
 import React from 'react';
+import {ticks} from './ticks.js';
 import {CHALK, ChalkDefs, handLine, handShape, strokeGrain, unit, type Chalk, type Pt} from './chalk.ts';
 import {ChalkLine} from './line.tsx';
 import {Chalked} from './hand.ts';
@@ -43,12 +44,7 @@ const OFFSET: Record<Place, [string, number, number]> = {
 
 /** A tick's number as a hand writes it: no floating-point tail, a true minus */
 const num = (v: number) => String(Number(v.toFixed(6))).replace('-', '−');
-/** The ticks from min to max, every `step`, leaving out where the axes cross */
-const ticks = ([a, b]: [number, number], step: number, skip: number) => {
-  const out: number[] = [];
-  for (let v = Math.ceil(a / step - 1e-9) * step; v < b - step * 0.25; v += step) if (Math.abs(v - skip) > step * 1e-6) out.push(Number(v.toFixed(6)));
-  return out;
-};
+
 
 export function Plot({width, height, x, y, step = [1, 1], numbers = true, names = ['x', 'y'], axes = 1, curves = [], draw = 99, bars = [], grown = 99, bar = 0.6, points = [], plotted = 99, guides = [], guide = 1}: {width: number; height: number; x: [number, number]; y: [number, number]; step?: [number, number]; numbers?: boolean; names?: [string, string]; axes?: number; curves?: Curve[]; draw?: number; bars?: Bar[]; grown?: number; bar?: number; points?: Point[]; plotted?: number; guides?: Guide[]; guide?: number}) {
   // room for the numbers left of the y axis and under the x axis when the axes stand at the edge of the range

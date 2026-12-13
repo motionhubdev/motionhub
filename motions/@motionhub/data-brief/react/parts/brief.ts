@@ -16,12 +16,7 @@ export const fmt = (v: number, decimals = 0) =>
 /** How many decimals a step needs: 0.5 needs one, 25 none */
 export const stepDecimals = (step: number) => { const t = String(step); return t.includes('.') ? t.split('.')[1].length : 0; };
 
-/** The ticks from min to max every step (min, max and step are the film's: a scale is a decision, not a default) */
-export const ticks = (min: number, max: number, step: number) => {
-  const out: number[] = [];
-  for (let v = min; v <= max + step * 1e-6; v += step) out.push(Math.round(v * 1e6) / 1e6);
-  return out;
-};
+export {niceEvery, ticks} from './ticks.js';
 
 /** The part of the span [a0, a1] that lies under [b0, b1], or null */
 export const under = (a0: number, a1: number, b0: number, b1: number): [number, number] | null => {
@@ -68,12 +63,6 @@ export const hits = (box: [number, number, number, number], lines: [number, numb
     if (k && edges.some(([c, d]) => cross(pts[k - 1], pts[k], c, d))) return true;
   }
   return false;
-};
-
-/** The smallest round stride (1, 2, 5, 10, 20, 25, 50, 100…) at least k, so thinned labels fall on round periods */
-export const niceEvery = (k: number) => {
-  if (k <= 1) return 1;
-  for (let m = 1; ; m *= 10) for (const b of [1, 2, 2.5, 5]) if (b * m >= k && Number.isInteger(b * m)) return b * m;
 };
 
 /** Labels stacked at their wanted y, pushed apart to at least gap px, kept inside [lo, hi] */

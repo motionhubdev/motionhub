@@ -73,7 +73,8 @@ const makeSet = () => {
   scene.add(key, key.target);
   const dynamic = new THREE.Group();
   scene.add(dynamic);
-  return {scene, dynamic, glow: soft(),
+  const glow = soft();
+  return {scene, dynamic,
     steel: new THREE.MeshStandardMaterial({color: '#AEB4BC', metalness: 0.95, roughness: 0.32}),
     black: new THREE.MeshStandardMaterial({color: '#0D0E11', metalness: 0.5, roughness: 0.55}),
     paper: new THREE.MeshStandardMaterial({color: '#5E6268', metalness: 0, roughness: 0.92}),
@@ -83,7 +84,8 @@ const makeSet = () => {
     disc: new THREE.CircleGeometry(1, 32),
     beams: WAVES.map((w) => {
       const color = new THREE.Color(...w.color), mat = (opacity: number) => new THREE.MeshBasicMaterial({color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false});
-      return {core: mat(1), near: mat(0.28), far: mat(0.07), floor: mat(0.022)};
+      return {core: mat(1), near: mat(0.28), far: mat(0.07), floor: mat(0.022),
+        spot: new THREE.MeshBasicMaterial({map: glow, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false})};
     }),
   };
 };
@@ -176,7 +178,7 @@ const drawRay = (set: Set, g: THREE.Group, ray: Traced, wave: number, reach: num
   // where it lands, it lights what it lands on
   const end = pts[pts.length - 1], last = ray.pts[ray.pts.length - 1];
   if (ray.ended !== 'free' && Math.hypot(end[0] - last[0], end[1] - last[1]) < 1e-3) {
-    const before = pts[pts.length - 2], back = new THREE.Vector3(before[0] - end[0], 0, before[1] - end[1]).normalize(), spot = new THREE.Mesh(set.disc, new THREE.MeshBasicMaterial({map: set.glow, color: new THREE.Color(...WAVES[wave].color), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false}));
+    const before = pts[pts.length - 2], back = new THREE.Vector3(before[0] - end[0], 0, before[1] - end[1]).normalize(), spot = new THREE.Mesh(set.disc, m.spot);
     const at = new THREE.Vector3(end[0], BEAM_Y, end[1]).addScaledVector(back, 0.05);
     spot.position.copy(at); spot.lookAt(at.clone().add(back)); spot.scale.setScalar(ray.ended === 'card' ? 0.24 : 0.1); spot.renderOrder = 3;
     g.add(spot);
@@ -197,7 +199,6 @@ export function Bench({view, from, aim, colors, reach = 40, optics, children}: {
       pm.dispose();
       renderer.current = r;
     }
-    set.dynamic.clear();
     const lamp = new THREE.Group(), d = dirOf(aim);
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.3, 24), set.black);
     body.position.set(from[0] - d[0] * 0.65, BEAM_Y, from[1] - d[1] * 0.65); body.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(d[0], 0, d[1])); body.castShadow = true;
@@ -208,6 +209,14 @@ export function Bench({view, from, aim, colors, reach = 40, optics, children}: {
     if (reach > 0) WAVES.forEach((w, i) => (colors ?? [0, 1, 2, 3, 4, 5, 6]).includes(i) && drawRay(set, set.dynamic, trace(from, d, w, optics), i, reach));
     renderer.current.setSize(width, height, false);
     renderer.current.render(set.scene, cameraOf(view, width / height));
+    return () => {
+      set.dynamic.traverse((object) => {
+        const geometry = (object as THREE.Mesh).geometry;
+        // The ray segments and their spots share geometry across frames; the optical instruments do not.
+        if (geometry && geometry !== set.unit && geometry !== set.disc) geometry.dispose();
+      });
+      set.dynamic.clear();
+    };
   });
   useLayoutEffect(() => () => { renderer.current?.dispose(); renderer.current?.forceContextLoss(); renderer.current = null; }, []);
   return (
