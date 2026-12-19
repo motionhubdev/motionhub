@@ -8,7 +8,7 @@ import {createServer} from 'node:http';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {LOCK, certifyHere, getMotion, main, motionTokens, packedSha256, projectMotion, readLock, scaffold, search, shareLink, unpack} from '../tools/hub.mjs';
+import {LOCK, certifyHere, getMotion, index, restore, writeLock, main, motionTokens, packedSha256, projectMotion, readLock, scaffold, search, shareLink, unpack} from '../tools/hub.mjs';
 import {tgz} from '../tools/pack.mjs';
 import {SPEC, checkMotion} from '../tools/check.mjs';
 import {resolveTokens, tokenVariables} from '../packages/runtime/tokens.js';
@@ -82,6 +82,23 @@ function hubPkg(id, version = '1.0.0', doc = '# A\n') {
   return {row: {slug: id, version, name: {en: 'Plain Paper'}, line: {en: 'Ink on plain paper.'}, tags: [], authors: [{name: 'A', github: 'a'}],
     license: {text: 'CC-BY-4.0'}, poster: `/m/${id}/poster.jpg`, tools: ['react'], package: {url: `/m/${id}/${version}.tgz`, sha256: createHash('sha256').update(gz).digest('hex'), bytes: gz.length}}, gz};
 }
+
+test('a caller can supply fetch for the public index, package downloads and lockfile restore', async () => {
+  const base = 'https://example.invalid', root = mkdtempSync(join(tmpdir(), 'caller-'));
+  const {row, gz} = hubPkg('@ana/plain-paper'), requests = [];
+  const options = {fetch: async (url, {signal}) => {
+    assert.ok(signal instanceof AbortSignal);
+    requests.push(url);
+    return url === base + row.package.url ? new Response(gz) : Response.json({spec: 'motion/0.1', motions: [row]});
+  }};
+  const rows = await index(base, options);
+  await getMotion(row.slug, join(root, 'cached'), base, rows, options);
+  await getMotion(row.slug, join(root, 'fresh'), base, undefined, options);
+  writeLock({motions: {[row.slug]: {version: row.version, sha256: row.package.sha256}}}, root);
+  await restore(root, base, options);
+  const list = base + '/api/motions.json', archive = base + row.package.url;
+  assert.deepEqual(requests, [list, archive, list, archive, archive]);
+});
 
 /** A hub serving `packages` (each {row, gz}), every version at its URL and the newest of each id in the index; and its base URL. */
 async function hub(packages, aliases = {}) {

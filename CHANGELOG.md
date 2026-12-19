@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0
+
+- Applications using `@motionhub/cli/hub` can pass a final `{fetch}` to `index(base)`, `getMotion(id, out, base, rows)` and `restore(root, base)` for public catalogue and package requests. Omit it to use the runtime's fetch. Private downloads still use the CLI's signed-in connection.
+
 ## 0.18.0
 
 Breaking change. motionhub.dev no longer hosts Artifacts; a film made with OpenMotionStudio is played on the web from openmotion.studio.
