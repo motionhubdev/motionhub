@@ -80,7 +80,7 @@ export function motionTokens(path) {
   return expandTokens(parseFrontMatter(readFileSync(path, 'utf8')).data.tokens);
 }
 
-async function get(url) {
+async function get(url, {fetch = globalThis.fetch} = {}) {
   let res;
   try { res = await fetch(url, {signal: AbortSignal.timeout(20_000)}); }
   catch (error) { throw new Error(`motionhub.dev could not be reached: ${error.message}`); }
@@ -88,9 +88,9 @@ async function get(url) {
   return res;
 }
 
-/** The index's rows. */
-export async function index(base = HUB) {
-  const body = await (await get(`${base}/api/motions.json`)).json();
+/** The index's rows. index, getMotion and restore accept a final {fetch} for public catalogue and package requests. */
+export async function index(base = HUB, options) {
+  const body = await (await get(`${base}/api/motions.json`, options)).json();
   if (body.spec !== 'motion/0.1' || !Array.isArray(body.motions)) throw new Error(`the index is in a format this version does not know (${body.spec}): update with npx @motionhub/cli@latest`);
   const rows = body.motions;
   Object.defineProperty(rows, 'aliases', {value: body.aliases ?? {}, enumerable: false});
@@ -140,19 +140,19 @@ export function unpack(row, gz) {
  * Write the package `row` names (its `slug` the motion's id, `package.url` and `package.sha256`) into `out`, which must
  * not exist yet. A `private` row's package is downloaded signed in (tools/private-cli.mjs); either is checked against its SHA-256.
  */
-async function take(row, out, base) {
+async function take(row, out, base, options) {
   if (existsSync(out)) throw new Error(`${out} already exists: a project keeps the copy it took, so remove it first or choose --out`);
-  const gz = row.private ? await privatePackage(row) : Buffer.from(await (await get(new URL(row.package.url, base).href)).arrayBuffer());
+  const gz = row.private ? await privatePackage(row) : Buffer.from(await (await get(new URL(row.package.url, base).href, options)).arrayBuffer());
   const files = unpack(row, gz);
   for (const [path, data] of files) { mkdirSync(dirname(join(out, path)), {recursive: true}); writeFileSync(join(out, path), data); }
 }
 
 /** Write the newest version of the motion `id` (`<slug>` or `@<scope>/<slug>`) into `out`, which must not exist yet. Returns its index row. */
-export async function getMotion(id, out, base = HUB, rows) {
-  const catalogue = rows ?? await index(base);
+export async function getMotion(id, out, base = HUB, rows, options) {
+  const catalogue = rows ?? await index(base, options);
   const row = catalogue.find((m) => m.slug === canonicalId(catalogue, id));
   if (!row) throw new Error(`no motion "${id}" on ${base}${id.startsWith('@') ? '' : ` (a community motion's id starts with its creator: @<login>/${id})`}: motionhub search <words>`);
-  await take(row, out, base);
+  await take(row, out, base, options);
   return row;
 }
 
@@ -161,13 +161,13 @@ export async function getMotion(id, out, base = HUB, rows) {
  * taken at the recorded version and checked against the recorded SHA-256; one already there is packed the hub's way and
  * compared with it. Returns one line per motion and how many are not the copy as published.
  */
-export async function restore(root = '.', base = HUB) {
+export async function restore(root = '.', base = HUB, options) {
   const lock = readLock(root), lines = [];
   let changed = 0;
   for (const [id, {version, sha256, private: own}] of Object.entries(lock.motions)) {
     const out = motionPath(id, root), at = relative(root, out);
     if (!existsSync(out)) {
-      await take({slug: id, version, private: own, package: {url: `${own ? '/api/private' : ''}/m/${id}/${version}.tgz`, sha256}}, out, base);
+      await take({slug: id, version, private: own, package: {url: `${own ? '/api/private' : ''}/m/${id}/${version}.tgz`, sha256}}, out, base, options);
       lines.push(`${id} ${version}  taken into ${at}`);
     } else if (packedSha256(out, id) === sha256) lines.push(`${id} ${version}  ok`);
     else {
